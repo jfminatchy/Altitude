@@ -118,6 +118,12 @@ INSTALLED_APPS = [
     "django_celery_beat",
 ]
 
+# plane-plus : extensions activées par PLANE_EXTRA_APPS (voir PATCHES.md)
+from plane_plus.extension import extra_apps  # noqa: E402
+
+PLANE_EXTRA_APPS = extra_apps()
+INSTALLED_APPS += PLANE_EXTRA_APPS
+
 # Middlewares
 MIDDLEWARE = [
     "corsheaders.middleware.CorsMiddleware",

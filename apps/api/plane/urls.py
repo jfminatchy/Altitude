@@ -24,6 +24,11 @@ urlpatterns = [
     path("", include("plane.web.urls")),
 ]
 
+# plane-plus : routes des extensions sous api/plus/, placées en tête (voir PATCHES.md)
+from plane_plus.extension import extra_urlpatterns  # noqa: E402
+
+urlpatterns = extra_urlpatterns() + urlpatterns
+
 if settings.ENABLE_DRF_SPECTACULAR:
     urlpatterns += [
         path("api/schema/", SpectacularAPIView.as_view(), name="schema"),
