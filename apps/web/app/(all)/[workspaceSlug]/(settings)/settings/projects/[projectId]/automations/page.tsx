@@ -15,6 +15,8 @@ import { AutoArchiveAutomation, AutoCloseAutomation } from "@/components/automat
 import { PageHead } from "@/components/core/page-title";
 import { SettingsContentWrapper } from "@/components/settings/content-wrapper";
 import { SettingsHeading } from "@/components/settings/heading";
+// plane-plus : automatisation des cycles (voir PATCHES.md)
+import { PlusCycleAutomations } from "@/plus/cycles/automation-settings";
 // hooks
 import { useProject } from "@/hooks/store/use-project";
 import { useUserPermissions } from "@/hooks/store/user";
@@ -66,6 +68,11 @@ function AutomationSettingsPage({ params }: Route.ComponentProps) {
         <div className="mt-6 flex flex-col gap-4">
           <AutoArchiveAutomation handleChange={handleChange} />
           <AutoCloseAutomation handleChange={handleChange} />
+          <PlusCycleAutomations
+            workspaceSlug={workspaceSlug}
+            projectId={projectId}
+            isAdmin={canPerformProjectAdminActions}
+          />
         </div>
       </section>
     </SettingsContentWrapper>

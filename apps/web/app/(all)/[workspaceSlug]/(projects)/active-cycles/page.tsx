@@ -9,8 +9,8 @@ import { observer } from "mobx-react";
 import { PageHead } from "@/components/core/page-title";
 // hooks
 import { useWorkspace } from "@/hooks/store/use-workspace";
-// local imports
-import { WorkspaceActiveCyclesUpgrade } from "@/components/active-cycles/workspace-active-cycles-upgrade";
+// plane-plus : cycles en cours de tous les projets, à la place de l'appel à payer (voir PATCHES.md)
+import { PlusWorkspaceActiveCycles } from "@/plus/cycles/active-cycles";
 
 function WorkspaceActiveCyclesPage() {
   const { currentWorkspace } = useWorkspace();
@@ -20,7 +20,7 @@ function WorkspaceActiveCyclesPage() {
   return (
     <>
       <PageHead title={pageTitle} />
-      <WorkspaceActiveCyclesUpgrade />
+      <PlusWorkspaceActiveCycles />
     </>
   );
 }

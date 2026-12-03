@@ -67,4 +67,6 @@ class TestBranchementDansPlane:
     def test_status_connecte(self, session_client):
         response = session_client.get("/api/plus/core/status/")
         assert response.status_code == 200
-        assert response.json() == {"extensions": ["core"]}
+        assert response.json() == {
+            "extensions": [name.removeprefix("plane_plus.") for name in settings.PLANE_EXTRA_APPS]
+        }

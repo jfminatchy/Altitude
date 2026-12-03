@@ -11,6 +11,8 @@ import type { ICycle, IModule, IProjectView, IWorkspaceView } from "@plane/types
 import type { TContextMenuItem } from "@plane/blocks/context-menu";
 // hooks
 import { useQuickActionsFactory } from "@/components/common/quick-actions-factory";
+// plane-plus : démarrer / arrêter un cycle (voir PATCHES.md)
+import { usePlusCycleMenuItems } from "@/plus/cycles/menu-items";
 
 // Types
 interface UseCycleMenuItemsProps {
@@ -69,6 +71,7 @@ type MenuResult = {
 export const useCycleMenuItems = (props: UseCycleMenuItemsProps): MenuResult => {
   const factory = useQuickActionsFactory();
   const { cycleDetails, isEditingAllowed, ...handlers } = props;
+  const plus = usePlusCycleMenuItems(props);
 
   const isArchived = !!cycleDetails?.archived_at;
   const isCompleted = cycleDetails?.status?.toLowerCase() === "completed";
@@ -87,7 +90,7 @@ export const useCycleMenuItems = (props: UseCycleMenuItemsProps): MenuResult => 
     factory.createDeleteMenuItem(handlers.handleDelete, isEditingAllowed && !isCompleted && !isArchived),
   ].filter((item) => item.shouldRender !== false);
 
-  return { items, modals: null };
+  return { items: [...plus.items, ...items], modals: plus.modals };
 };
 
 export const useModuleMenuItems = (props: UseModuleMenuItemsProps): MenuResult => {

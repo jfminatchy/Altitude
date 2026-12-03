@@ -18,6 +18,8 @@ import useCyclesDetails from "../active-cycle/use-cycles-details";
 import { CycleAnalyticsProgress } from "./issue-progress";
 import { CycleSidebarDetails } from "./sidebar-details";
 import { CycleSidebarHeader } from "./sidebar-header";
+// plane-plus : avancement jour par jour (voir PATCHES.md)
+import { PlusCycleDailyProgress } from "@/plus/cycles/daily-progress";
 
 type Props = {
   handleClose: () => void;
@@ -68,6 +70,9 @@ export const CycleDetailsSidebar = observer(function CycleDetailsSidebar(props: 
 
             {workspaceSlug && projectId && cycleDetails?.id && (
               <CycleAnalyticsProgress workspaceSlug={workspaceSlug} projectId={projectId} cycleId={cycleDetails?.id} />
+            )}
+            {workspaceSlug && projectId && cycleDetails?.id && (
+              <PlusCycleDailyProgress workspaceSlug={workspaceSlug} projectId={projectId} cycleId={cycleDetails.id} />
             )}
           </div>
         ) : (
