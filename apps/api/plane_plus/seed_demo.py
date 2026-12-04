@@ -35,6 +35,14 @@ STATES = [
     ("Terminé", "completed"),
     ("Annulé", "cancelled"),
 ]
+# Couleurs des groupes d'état de Plane (packages/constants/src/state.ts).
+COLORS = {
+    "backlog": "#d9d9d9",
+    "unstarted": "#3f76ff",
+    "started": "#f59e0b",
+    "completed": "#16a34a",
+    "cancelled": "#dc2626",
+}
 
 
 def _project(workspace, user, name, identifier):
@@ -53,8 +61,11 @@ def _project(workspace, user, name, identifier):
             project=project,
             workspace=workspace,
             group=group,
-            defaults={"name": label, "default": i == 1, "sequence": i * 1000},
+            defaults={"name": label, "default": i == 1, "sequence": i * 1000, "color": COLORS[group]},
         )
+        if not states[group].color:  # couleur indispensable aux barres du Gantt
+            states[group].color = COLORS[group]
+            states[group].save(update_fields=["color"])
     return project, states
 
 
