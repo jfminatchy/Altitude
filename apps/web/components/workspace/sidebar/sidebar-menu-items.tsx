@@ -28,6 +28,8 @@ import {
 } from "@/hooks/use-navigation-preferences";
 // plane-plus : entrée « Temps passé » (lot 3, voir PATCHES.md)
 import { PlusSidebarTimeItem } from "@/plus/worklogs/sidebar-item";
+// plane-plus : entrée « Clients » (lot 9, voir PATCHES.md)
+import { PlusSidebarCustomersItem } from "@/plus/customers/sidebar-item";
 import { SidebarItemBase } from "./sidebar-item";
 
 export const SidebarMenuItems = observer(function SidebarMenuItems() {
@@ -115,6 +117,7 @@ export const SidebarMenuItems = observer(function SidebarMenuItems() {
             <SidebarItemBase key={`static_${_index}`} item={item} />
           ))}
           <PlusSidebarTimeItem />
+          <PlusSidebarCustomersItem />
           {sortedNavigationItems.map((item, _index) => (
             // oxlint-disable-next-line react/no-array-index-key
             <SidebarItemBase key={`dynamic_${_index}`} item={item} />

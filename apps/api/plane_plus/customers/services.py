@@ -266,8 +266,17 @@ def member_project_ids(workspace_id, user):
 
 
 def visible_issues(workspace_id, user):
-    """Tâches des projets dont l'utilisateur est membre (comme partout dans Plane)."""
-    return Issue.issue_objects.filter(workspace_id=workspace_id, project_id__in=member_project_ids(workspace_id, user))
+    """Tâches des projets dont l'utilisateur est membre (comme partout dans Plane).
+
+    Les demandes encore dans la réception (état « Triage ») en font partie : c'est ce qu'on rattache à un
+    client. Issue.issue_objects les exclurait ; on écarte seulement brouillons et archives.
+    """
+    return Issue.objects.filter(
+        workspace_id=workspace_id,
+        project_id__in=member_project_ids(workspace_id, user),
+        is_draft=False,
+        archived_at__isnull=True,
+    )
 
 
 def _parse_ids(values, what):

@@ -79,7 +79,7 @@ def create_intake_request(
 ):
     """Crée la tâche (état « Triage ») et la demande Intake, comme l'API v1 de Plane."""
     if not intake_enabled(project):
-        raise IntakeError("Les demandes entrantes (Intake) sont désactivées pour ce projet.")
+        raise IntakeError("La réception (Intake) est désactivée pour ce projet.")
     name = (name or "").strip()[: Issue._meta.get_field("name").max_length] or "(sans titre)"
     if priority not in PRIORITIES:
         priority = "none"

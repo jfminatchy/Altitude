@@ -501,6 +501,15 @@ class TestSdkV1:
         assert api_key_client.delete(f"{base}issues/{other.id}/").status_code == 204
         assert api_key_client.delete(f"{base}issues/{other.id}/").status_code == 404
 
+    def test_demande_de_la_reception_liable(self, api_key_client, workspace, project, create_user):
+        """Une tâche encore dans la réception (état Triage) se lie et se liste comme les autres."""
+        triage = State.objects.create(name="Triage", project=project, workspace=workspace, group="triage")
+        pending = Issue.objects.create(name="En attente", project=project, workspace=workspace, state=triage)
+        customer = make_customer(workspace, create_user)
+        url = v1(workspace, f"customers/{customer.id}/issues/")
+        assert api_key_client.post(url, {"issue_ids": [str(pending.id)]}, format="json").status_code == 200
+        assert [i["id"] for i in api_key_client.get(url).json()] == [str(pending.id)]
+
     def test_lien_refuse_si_tache_inconnue(self, api_key_client, workspace, issue, create_user):
         customer = make_customer(workspace, create_user)
         response = api_key_client.post(

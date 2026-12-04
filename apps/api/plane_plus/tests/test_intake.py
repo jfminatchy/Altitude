@@ -8,7 +8,7 @@ import pytest
 from django.conf import settings
 from rest_framework.test import APIClient
 
-from plane.db.models import FileAsset, IntakeIssue, Project, ProjectMember, State, User, WorkspaceMember
+from plane.db.models import FileAsset, IntakeIssue, Issue, Project, ProjectMember, State, User, WorkspaceMember
 
 pytestmark = pytest.mark.skipif(
     "plane_plus.intake" not in settings.PLANE_EXTRA_APPS,
@@ -361,7 +361,7 @@ class TestEmail:
     def test_intake_desactive(self, mailbox, project):
         Project.objects.filter(id=project.id).update(intake_view=False)
         [entry] = mail.process_message(make_mail(f"demandes+{mailbox.tag}@exemple.fr"))
-        assert entry.status == "refused" and "désactivées" in entry.reason
+        assert entry.status == "refused" and "désactivée" in entry.reason
         assert not IntakeIssue.objects.exists()
 
     def test_adresse_desactivee(self, mailbox):
@@ -430,3 +430,29 @@ def test_tache_sans_configuration_ne_fait_rien(db, monkeypatch):
     monkeypatch.delenv("PLANE_PLUS_INTAKE_IMAP_HOST", raising=False)
     assert poll_intake_mailbox() is None
     assert not IntakeEmailMessage.objects.exists()
+
+
+@pytest.mark.unit
+def test_donnees_de_demonstration(workspace, project, create_user):
+    from plane_plus.intake import demo
+
+    other = Project.objects.create(name="Site", identifier="WEB", workspace=workspace)
+    for name in ("Tâche A", "Tâche B"):
+        Issue.objects.create(name=name, project=project, workspace=workspace)
+    ids = demo.run(create_user, workspace, [project, other])
+    again = demo.run(create_user, workspace, [project, other])
+    assert ids["intake_form_token"] == again["intake_form_token"]
+    assert IntakeIssue.objects.filter(project=project).count() == 3
+    if "plane_plus.customers" in settings.PLANE_EXTRA_APPS:
+        from plane_plus.customers.models import Customer, CustomerRequest
+
+        acme = Customer.objects.get(id=ids["customer_acme_id"])
+        # demande du formulaire rattachée par domaine + demande saisie à la main
+        assert set(CustomerRequest.objects.filter(customer=acme).values_list("name", flat=True)) == {
+            "La synchronisation des commandes échoue",
+            "Tableau de bord des ventes",
+        }
+        assert CustomerRequest.objects.get(customer_id=ids["customer_tipain_id"]).intake_issue.source == "EMAIL"
+        assert ids["customer_issue_identifier"] == "SUP-1"
+    first = IntakeIssue.objects.get(project=project, issue__name="La synchronisation des commandes échoue")
+    assert [f["value"] for f in first.extra["fields"]] == ["4.2.0", "Android"]

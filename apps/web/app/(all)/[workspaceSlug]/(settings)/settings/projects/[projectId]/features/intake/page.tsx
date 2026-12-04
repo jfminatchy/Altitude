@@ -17,6 +17,8 @@ import { ProjectSettingsFeatureControlItem } from "@/components/settings/project
 // hooks
 import { useProject } from "@/hooks/store/use-project";
 import { useUserPermissions } from "@/hooks/store/user";
+// plane-plus : formulaires publics et adresse e-mail (lot 9, voir PATCHES.md)
+import { PlusIntakeSettings } from "@/plus/intake/intake-settings";
 // local imports
 import type { Route } from "./+types/page";
 import { FeaturesIntakeProjectSettingsHeader } from "./header";
@@ -57,6 +59,11 @@ function FeaturesIntakeSettingsPage({ params }: Route.ComponentProps) {
             workspaceSlug={workspaceSlug}
           />
         </div>
+        <PlusIntakeSettings
+          workspaceSlug={workspaceSlug}
+          projectId={projectId}
+          intakeEnabled={!!currentProjectDetails?.inbox_view}
+        />
       </section>
     </SettingsContentWrapper>
   );
