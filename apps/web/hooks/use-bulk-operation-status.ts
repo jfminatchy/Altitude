@@ -4,4 +4,5 @@
  * See the LICENSE file for details.
  */
 
-export const useBulkOperationStatus = () => false;
+// plane-plus : modification en masse activée (lot 5, voir PATCHES.md)
+export const useBulkOperationStatus = () => true;
