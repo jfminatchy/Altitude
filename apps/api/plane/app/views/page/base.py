@@ -96,7 +96,8 @@ class PageViewSet(BaseViewSet):
                 projects__project_projectmember__is_active=True,
                 projects__archived_at__isnull=True,
             )
-            .filter(parent__isnull=True)
+            # plane-plus : les sous-pages (lot 6, 4.8) restent hors de la liste mais s'ouvrent comme les autres
+            .filter(**({"parent__isnull": True} if self.action == "list" else {}))
             .filter(Q(owned_by=self.request.user) | Q(access=0))
             .prefetch_related("projects")
             .select_related("workspace")
