@@ -32,6 +32,9 @@ LOT_APPS = {
     7: "plane_plus.editor",
     8: "plane_plus.pagesearch",
     9: "plane_plus.intake",
+    10: "plane_plus.portfolio",
+    11: "plane_plus.events",
+    12: "plane_plus.pagedb",
 }
 
 
