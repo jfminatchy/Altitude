@@ -143,11 +143,11 @@ Elle renvoie `project_id`, `site_project_id`, `module_id`, `milestone_beta`, `mi
 
 ## Vérifications faites
 
-- 33 tests `plane_plus/tests/test_pilotage.py` (133 avec les lots 1 et 6) : états (création à la première lecture, personnalisation, état par défaut, suppression, autre espace), état et dates d'un projet, filtre, jalons (avancement, une tâche = un jalon, tâche d'un autre projet, retard), mises à jour (portée projet / cycle / module, désactivation, auteur, administrateur), commentaires, vues d'ensemble, droits (administrateur, membre, invité, non-membre, autre espace), accès par clé d'API, données de démonstration relançables, et chaque route compatible SDK validée avec les modèles pydantic du SDK (`tests/sdk_models_pilotage.py`, recopiés de plane-sdk 0.3.3).
-- Suite complète de Plane avec `plane_plus.core,plane_plus.cycles,plane_plus.wiki,plane_plus.pilotage` : 1924 passés.
+- 33 tests `plane_plus/tests/test_pilotage.py` (289 avec les lots 1, 2, 3 et 6 après rebase sur `plus`) : états (création à la première lecture, personnalisation, état par défaut, suppression, autre espace), état et dates d'un projet, filtre, jalons (avancement, une tâche = un jalon, tâche d'un autre projet, retard), mises à jour (portée projet / cycle / module, désactivation, auteur, administrateur), commentaires, vues d'ensemble, droits (administrateur, membre, invité, non-membre, autre espace), accès par clé d'API, données de démonstration relançables, et chaque route compatible SDK validée avec les modèles pydantic du SDK (`tests/sdk_models_pilotage.py`, recopiés de plane-sdk 0.3.3).
+- Suite complète de Plane avec `plane_plus.core,plane_plus.cycles,plane_plus.wiki,plane_plus.templates,plane_plus.worklogs,plane_plus.exports,plane_plus.pilotage` : 2080 passés (aucune erreur de nettoyage `plus_cycle_transfer_logs`).
 - `migrations_lockfile.txt` de Plane inchangé.
 - Front : `oxlint plus` et `oxfmt --check plus` sans remarque. `check:types` : aucune erreur dans le code du lot 4 ; 2 erreurs déjà présentes dans `plus/wiki/home.tsx` (lot 6 : `toReversed`, paramètre `page` sans type), non corrigées ici.
-- MCP : `ruff` et `uv run pytest -q` (1641 passés).
+- MCP : `ruff` et `uv run pytest -q` (1737 passés, avec `plus_work` des lots 2 et 3).
 
 **Pas d'essai dans l'application locale** (pile `plane-plus-dev` réservée à l'orchestrateur) : le scénario `docs/plane-plus/scenarios/lot-4.py` fait le parcours.
 
