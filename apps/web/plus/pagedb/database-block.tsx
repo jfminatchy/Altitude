@@ -212,6 +212,9 @@ export function PlusDatabaseBlock(props: BlockProps) {
       aria-label="Base de données"
       // Les touches tapées dans la base ne doivent pas modifier le document de la page.
       onKeyDown={(event) => event.stopPropagation()}
+      // L'enveloppe de l'éditeur (editor-content.tsx de Plane) redonne le focus à l'éditeur dès qu'un
+      // élément reçoit le focus en dessous d'elle : les menus de la base se refermeraient aussitôt.
+      onFocus={(event) => event.stopPropagation()}
       className={cn("my-3 rounded-md border border-transparent", { "border-accent-strong": selected })}
     >
       {content}
