@@ -624,3 +624,13 @@ def test_pdf_pas_d_espace_avant_la_ponctuation_apres_du_gras():
     words = _words([("sauvegardés ", False), ("chaque nuit", True), (". Une", False)])
     line = _merge(_wrap(words, 10.5, 500)[0])
     assert line == [("sauvegardés ", "F1"), ("chaque nuit", "F2"), (". Une", "F1")]
+
+
+@pytest.mark.unit
+def test_statistiques_avec_l_utilisateur_paresseux_de_la_session(workspace, create_user):
+    """Avec la session, request.user est un SimpleLazyObject (le test client force_authenticate ne l'est pas)."""
+    from django.utils.functional import SimpleLazyObject
+
+    page = wiki.create_page(create_user, workspace, {"name": "Paresseux"})
+    stats = services.page_stats(SimpleLazyObject(lambda: create_user), workspace, page, {})
+    assert stats["contributors"][0]["user"]["id"] == str(create_user.id)
