@@ -19,7 +19,8 @@ from playwright.sync_api import sync_playwright
 
 BASE = os.environ.get("PLANE_PLUS_URL", "http://localhost:3000").rstrip("/")
 WS = os.environ.get("PLANE_PLUS_WORKSPACE", "demo")
-MORE_ACTIONS = "Plus d’actions"  # aria-label du menu « … » (fr/accessibility.json)
+# aria-label du menu « … » d'un module (fr/accessibility.json : aria_labels.projects_sidebar.toggle_quick_actions_menu)
+MODULE_MENU = "Basculer le menu d’actions rapides"
 
 
 def main(out_dir: str, state_file: str, ids_file: str) -> None:
@@ -101,13 +102,12 @@ def main(out_dir: str, state_file: str, ids_file: str) -> None:
             "tâches par personne et mises à jour propres au module.",
         )
 
-        # 7. Menu « … » d'un module : Vue d'ensemble et Mises à jour (au mieux : le menu dépend de la mise en page)
+        # 7. Menu « … » d'un module : Vue d'ensemble et Mises à jour (prise au mieux : la capture est ignorée si le menu ne s'ouvre pas)
         try:
             page.goto(f"{project}/modules")
-            row = page.locator("a", has_text="Paiement").first
-            row.wait_for(timeout=10_000)
-            row.hover()
-            page.get_by_role("button", name=MORE_ACTIONS).first.click(timeout=5_000)
+            page.get_by_text("Paiement").first.wait_for(timeout=10_000)
+            # Un seul module dans le projet de démonstration : le premier menu est le sien.
+            page.get_by_role("button", name=MODULE_MENU).first.click(timeout=5_000)
             page.get_by_text("Mises à jour").first.wait_for(timeout=5_000)
             shot(
                 "lot4-07-menu-module.png",
