@@ -1,5 +1,19 @@
-# plane-plus : Redis de la pile locale sur le port 6380 de l'hôte (le 6379 peut être pris par une autre pile).
+# plane-plus : réglages de la pile locale (voir PATCHES.md, « Essayer en local »).
+# - Redis sur le port 6380 de l'hôte (le 6379 peut être pris par une autre pile).
+# - Stockage S3 (MinIO) joint par le réseau Docker depuis l'API, le worker et le beat :
+#   « localhost:9000 » ne désigne pas MinIO à l'intérieur d'un conteneur.
+x-plus-s3: &plus-s3
+  AWS_S3_ENDPOINT_URL: http://plane-minio:9000
+
 services:
   plane-redis:
     ports: !override
       - "6380:6379"
+  api:
+    environment: *plus-s3
+  worker:
+    environment: *plus-s3
+  beat-worker:
+    environment: *plus-s3
+  migrator:
+    environment: *plus-s3

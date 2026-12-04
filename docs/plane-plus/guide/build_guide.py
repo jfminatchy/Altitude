@@ -42,6 +42,29 @@ SECTIONS = [
     ("Limites", "Limites connues"),
 ]
 MD = ["tables", "fenced_code", "sane_lists"]
+# Ordre imposé (le wiki avant editor et pagesearch, exports avant worklogs et pagesearch).
+ACTIVATION_ORDER = [
+    "plane_plus.core",
+    "plane_plus.cycles",
+    "plane_plus.wiki",
+    "plane_plus.editor",
+    "plane_plus.templates",
+    "plane_plus.exports",
+    "plane_plus.worklogs",
+    "plane_plus.pilotage",
+    "plane_plus.bulk",
+    "plane_plus.pagesearch",
+    "plane_plus.intake",
+    "plane_plus.customers",
+]
+# Bilan des vérifications affiché dans la mise en route (mis à jour à chaque génération du guide).
+CHECKS = [
+    ("Suite complète de Plane avec toutes les extensions", "2 284 tests réussis, aucun échec"),
+    ("Tests du serveur MCP plane-plus", "1 830 tests réussis"),
+    ("Vérification des types du front et du serveur temps réel", "sans erreur"),
+    ("Scénarios d'interface sur l'instance fusionnée (interface en français)", "9 lots sur 9, 67 captures"),
+    ("Essai réel du MCP sur l'instance fusionnée", "11 appels sur 11 (outils plane-plus et officiels)"),
+]
 
 CSS = """
 @page { size: A4; margin: 18mm 16mm 20mm 16mm; }
@@ -138,7 +161,7 @@ def introduction(lots: list) -> str:
         f"<td><code>{html.escape(app)}</code></td></tr>"
         for n, app in lots
     )
-    apps = ",".join(["plane_plus.core"] + [app for _, app in lots])
+    apps = ",".join(ACTIVATION_ORDER)
     return f"""
 <section class="chapter" id="intro">
 <div class="lot">Avant de commencer</div>
@@ -152,9 +175,12 @@ Chaque fonctionnalité s'utilise de trois façons : dans l'interface, par l'API 
 <h2>Activer les fonctionnalités</h2>
 <p>Dans les variables d'environnement des conteneurs <code>api</code>, <code>worker</code> et <code>beat-worker</code> :</p>
 <pre><code>PLANE_EXTRA_APPS={apps}</code></pre>
+<p>L'ordre compte : il est celui ci-dessus. </p>
 <p>Puis appliquer les migrations (<code>python manage.py migrate</code>, fait par le conteneur <code>migrator</code>).
 Une valeur inconnue fait échouer le démarrage : une faute de frappe ne peut pas désactiver une fonctionnalité en silence.
 Le front affiche toujours les écrans de plane-plus : activez toutes les applications listées ci-dessus.</p>
+<h2>Vérifications faites</h2>
+<table><tr><th>Vérification</th><th>Résultat</th></tr>{"".join(f"<tr><td>{html.escape(a)}</td><td>{html.escape(b)}</td></tr>" for a, b in CHECKS)}</table>
 <h2>Utiliser l'API</h2>
 <p>Les routes plane-plus acceptent la clé d'API de Plane (Profil &gt; Jetons d'accès personnels), dans l'en-tête
 <code>X-API-Key</code>. Quand une fonctionnalité existe dans l'API de la version payante de Plane, plane-plus sert

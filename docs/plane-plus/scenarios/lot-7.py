@@ -60,8 +60,8 @@ def main(out_dir: str, state_file: str, ids_file: str) -> None:
         page.keyboard.press("Enter")
         page.keyboard.type("/")
         page.get_by_text("Diagramme Draw.io").first.wait_for()
-        page.keyboard.type("ta")
-        page.get_by_text("Intégrer une tâche").first.wait_for()
+        page.keyboard.type("tâ")  # le filtre du menu « / » tient compte des accents
+        page.get_by_text("Tâche", exact=True).first.wait_for()
         shot(
             "lot7-02-commande-tache.png",
             "Dans l'éditeur, « / » propose désormais « Tâche » (intégrer une tâche) et « Diagramme Draw.io ».",
