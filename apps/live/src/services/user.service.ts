@@ -7,6 +7,7 @@
 // types
 import { logger } from "@plane/logger";
 import type { IUser } from "@plane/types";
+import type { TDocumentTypes } from "@/types";
 // services
 import { AppError } from "@/lib/errors";
 import { APIService } from "@/services/api.service";
@@ -43,8 +44,9 @@ export class UserService extends APIService {
     cookie: string,
     workspaceSlug: string,
     pageId: string,
-    action: "view" | "edit" = "view"
-  ): Promise<{ project_id: string; read_only?: boolean }> {
+    action: "view" | "edit" = "view",
+    documentType: TDocumentTypes = "project_page"
+  ): Promise<{ project_id: string | null; read_only?: boolean }> {
     if (
       typeof workspaceSlug !== "string" ||
       // Older slugs predate the [\w-] rule (some hold dots), so refuse only what could change the path.
@@ -54,7 +56,9 @@ export class UserService extends APIService {
     ) {
       throw new AppError("Invalid workspace slug or page id", { code: "INVALID_PAGE_REFERENCE" });
     }
-    return this.get(`/api/workspaces/${encodeURIComponent(workspaceSlug)}/pages/${pageId}/live-access/`, {
+    // plane-plus : une page du wiki (ou partagée) répond selon les droits du lot 6, sur api/plus/wiki/
+    const base = documentType === "workspace_page" ? "/api/plus/wiki/workspaces" : "/api/workspaces";
+    return this.get(`${base}/${encodeURIComponent(workspaceSlug)}/pages/${pageId}/live-access/`, {
       headers: { Cookie: cookie },
       params: { action },
     }).then((response) => response?.data);

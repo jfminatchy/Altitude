@@ -15,7 +15,8 @@ import { UserService } from "@/services/user.service";
 import type { HocusPocusServerContext, TDocumentTypes } from "@/types";
 
 // Only user document types may open a socket; any other type is set in-process, never by a client.
-const USER_DOCUMENT_TYPES: ReadonlySet<string> = new Set<TDocumentTypes>(["project_page"]);
+// plane-plus : "workspace_page" pour les pages du wiki et les pages partagées (lot 6)
+const USER_DOCUMENT_TYPES: ReadonlySet<string> = new Set<TDocumentTypes>(["project_page", "workspace_page"]);
 
 /**
  * Authenticate the user
@@ -101,10 +102,16 @@ export const onAuthenticate = async ({
 const authorizePage = async (
   context: HocusPocusServerContext,
   pageId: string
-): Promise<{ project_id: string; read_only: boolean }> => {
-  let access: { project_id: string; read_only?: boolean };
+): Promise<{ project_id: string | null; read_only: boolean }> => {
+  let access: { project_id: string | null; read_only?: boolean };
   try {
-    access = await new UserService().getPageAccess(context.cookie, context.workspaceSlug ?? "", pageId, "view");
+    access = await new UserService().getPageAccess(
+      context.cookie,
+      context.workspaceSlug ?? "",
+      pageId,
+      "view",
+      context.documentType // plane-plus : droits du wiki pour "workspace_page"
+    );
   } catch (error) {
     const appError = new AppError(error, { context: { operation: "authorizePage", pageId } });
     logger.error("Page authorization failed", appError);

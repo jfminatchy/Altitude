@@ -35,6 +35,16 @@ describe("UserService.getPageAccess", () => {
     });
   });
 
+  // plane-plus : pages du wiki (lot 6)
+  it("asks the wiki live-access endpoint for a workspace page", async () => {
+    const { s, get } = service();
+    await s.getPageAccess("c", "ws", PAGE_ID, "view", "workspace_page");
+    expect(get).toHaveBeenCalledWith(`/api/plus/wiki/workspaces/ws/pages/${PAGE_ID}/live-access/`, {
+      headers: { Cookie: "c" },
+      params: { action: "view" },
+    });
+  });
+
   it.each([
     ["ws", "../../other"],
     ["ws", `${PAGE_ID}/x`],
