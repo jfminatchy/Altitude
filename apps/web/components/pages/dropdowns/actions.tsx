@@ -41,6 +41,8 @@ import { usePageFlag } from "@/hooks/use-page-flag";
 import type { TPageInstance } from "@/store/pages/base-page";
 // plane-plus : « Partager… » et « Ranger sous… » (lot 6, voir PATCHES.md)
 import { usePlusPageActions } from "@/plus/wiki/page-actions";
+// plane-plus : enregistrer une page comme modèle (lot 2, voir PATCHES.md)
+import { usePlusPageMenuItems } from "@/plus/templates/page-menu";
 
 export type TPageActions =
   | "full-screen"
@@ -69,10 +71,12 @@ export const PageActions = observer(function PageActions(props: Props) {
   const { extraOptions, optionsOrder, page, parentRef, storeType } = props;
   // plane hooks
   const { t } = useTranslation();
+  // plane-plus : « Enregistrer comme modèle », après les actions de Plane
+  const plusItems = usePlusPageMenuItems<TContextMenuItem & { key: TPageActions }>(page);
   // states
   const [deletePageModal, setDeletePageModal] = useState(false);
-  // plane-plus : variable inutilisée dans Plane, préfixée pour le lint du commit (lot 6)
-  const [_movePageModal, setMovePageModal] = useState(false);
+  // plane-plus : variable inutilisée de Plane, écartée pour le contrôle oxlint avant commit
+  const [, setMovePageModal] = useState(false);
   // params
   const { workspaceSlug } = useParams();
   // page flag
@@ -193,9 +197,10 @@ export const PageActions = observer(function PageActions(props: Props) {
       ...optionsOrder
         .map((key) => MENU_ITEMS.find((item) => item.key === key))
         .filter((item): item is TContextMenuItem & { key: TPageActions } => !!item),
+      ...plusItems,
       ...plusActions.items,
     ],
-    [optionsOrder, MENU_ITEMS, plusActions.items]
+    [optionsOrder, MENU_ITEMS, plusItems, plusActions.items]
   );
 
   return (

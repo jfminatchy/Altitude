@@ -19,6 +19,8 @@ import ProjectCreateButtons from "@/components/project/create/project-create-but
 import { getCoverImageType, uploadCoverImage } from "@/helpers/cover-image.helper";
 import { useProject } from "@/hooks/store/use-project";
 import { usePlatformOS } from "@/hooks/use-platform-os";
+// plane-plus : créer un projet depuis un modèle (voir PATCHES.md)
+import { PlusProjectTemplateSelect, usePlusProjectTemplate } from "@/plus/templates/project-create";
 // plane web types
 import type { TProject } from "@plane/types";
 import { ProjectAttributes } from "./attributes";
@@ -38,7 +40,8 @@ export const CreateProjectForm = observer(function CreateProjectForm(props: TCre
   const { setToFavorite, workspaceSlug, data, onClose, handleNextStep, updateCoverImageStatus } = props;
   // store
   const { t } = useTranslation();
-  const { addProjectToFavorites, createProject, updateProject } = useProject();
+  const { addProjectToFavorites, updateProject } = useProject();
+  const plusTemplate = usePlusProjectTemplate(props.templateId);
   // states
   const [shouldAutoSyncIdentifier, setShouldAutoSyncIdentifier] = useState(true);
   // form info
@@ -94,7 +97,9 @@ export const CreateProjectForm = observer(function CreateProjectForm(props: TCre
       }
     }
 
-    return createProject(workspaceSlug.toString(), formData)
+    // plane-plus : par le modèle choisi, sinon par Plane
+    return plusTemplate
+      .createProject(workspaceSlug.toString(), formData)
       .then(async (res) => {
         if (uploadedAssetUrl) {
           await updateCoverImageStatus(res.id, uploadedAssetUrl);
@@ -182,6 +187,12 @@ export const CreateProjectForm = observer(function CreateProjectForm(props: TCre
           <form id={formId} onSubmit={handleSubmit(onSubmit)} className="flex min-h-0 flex-1 flex-col px-3">
             {/* the fields scroll under the cover so the action row stays pinned */}
             <div className="-mx-0.5 mt-8.5 min-h-0 flex-1 space-y-6 overflow-y-auto px-0.5 pt-0.5 pb-5">
+              {/* plane-plus : créer depuis un modèle */}
+              <PlusProjectTemplateSelect
+                workspaceSlug={workspaceSlug}
+                value={plusTemplate.templateId}
+                onChange={plusTemplate.setTemplateId}
+              />
               <ProjectCommonAttributes
                 setValue={setValue}
                 isMobile={isMobile}

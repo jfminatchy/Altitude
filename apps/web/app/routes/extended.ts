@@ -7,18 +7,37 @@
 import type { RouteConfigEntry } from "@react-router/dev/routes";
 import { layout, route } from "@react-router/dev/routes";
 
-// plane-plus : routes des lots (voir PATCHES.md). Les layouts parents sont ceux de app/routes/core.ts :
-// mergeRoutes y ajoute ces routes. Un lot = un bloc sous la mise en page des projets.
+// plane-plus : pages ajoutées par le fork (voir PATCHES.md). mergeRoutes() (app/routes/core.ts) les range
+// dans les mêmes cadres (layouts) que les pages de Plane, repérés par leur fichier. Un lot = un bloc.
+const SETTINGS = "./(all)/[workspaceSlug]/(settings)";
+
 export const extendedRoutes: RouteConfigEntry[] = [
   layout("./(all)/layout.tsx", [
     layout("./(all)/[workspaceSlug]/layout.tsx", [
       layout("./(all)/[workspaceSlug]/(projects)/layout.tsx", [
-        // lot 3 : page « Temps passé » de l'espace
+        // Lot 3 : page « Temps passé » de l'espace
         layout("../plus/worklogs/route/layout.tsx", [route(":workspaceSlug/time", "../plus/worklogs/route/page.tsx")]),
-        // lot 6 : wiki de l'espace de travail
+        // Lot 6 : wiki de l'espace de travail
         layout("./(all)/[workspaceSlug]/(projects)/wiki/layout.tsx", [
           route(":workspaceSlug/wiki", "./(all)/[workspaceSlug]/(projects)/wiki/page.tsx"),
           route(":workspaceSlug/wiki/:pageId", "./(all)/[workspaceSlug]/(projects)/wiki/[pageId]/page.tsx"),
+        ]),
+      ]),
+      layout(`${SETTINGS}/layout.tsx`, [
+        // Lot 2 : modèles de l'espace (la page affiche elle-même la barre latérale des réglages de l'espace)
+        route(":workspaceSlug/settings/templates", "../plus/templates/pages/workspace-templates.tsx"),
+        layout(`${SETTINGS}/settings/projects/layout.tsx`, [
+          layout(`${SETTINGS}/settings/projects/[projectId]/layout.tsx`, [
+            // Lot 2 : modèles et tâches récurrentes du projet
+            route(
+              ":workspaceSlug/settings/projects/:projectId/templates",
+              "../plus/templates/pages/project-templates.tsx"
+            ),
+            route(
+              ":workspaceSlug/settings/projects/:projectId/recurring",
+              "../plus/templates/pages/project-recurring.tsx"
+            ),
+          ]),
         ]),
       ]),
     ]),
