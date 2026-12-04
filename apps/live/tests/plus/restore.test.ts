@@ -5,10 +5,14 @@
 
 import { describe, expect, it, vi } from "vitest";
 import * as Y from "yjs";
+import {
+  getAllDocumentFormatsFromDocumentEditorBinaryData,
+  getBinaryDataFromDocumentEditorHTMLString,
+} from "@plane/editor/server";
 
 vi.mock("@/env", () => ({ env: { LIVE_SERVER_SECRET_KEY: "secret", API_BASE_URL: "http://api.test" } }));
 
-import { replaceDocumentBody } from "@/plus/replace-content";
+import { replaceDocumentBody, replaceDocumentContent } from "@/plus/replace-content";
 import { PlusTicketPageService } from "@/plus/ticket-page.service";
 import { getPageService } from "@/services/page/handler";
 import type { HocusPocusServerContext } from "@/types";
@@ -67,6 +71,48 @@ describe("replaceDocumentBody", () => {
     const current = makeDoc("T", "Texte");
     replaceDocumentBody(current, Y.encodeStateAsUpdate(new Y.Doc()));
     expect(current.getXmlFragment("default").length).toBe(0);
+  });
+});
+
+const title = (doc: Y.Doc) => doc.getXmlFragment("title").toString();
+
+describe("replaceDocumentContent (écriture par l'API)", () => {
+  it("remplace le titre sans toucher au corps", () => {
+    const current = makeDoc("Ancien titre", "Texte");
+    replaceDocumentContent(current, { title: "Nouveau titre" });
+    expect(title(current)).toContain("Nouveau titre");
+    expect(title(current)).not.toContain("Ancien titre");
+    expect(body(current)).toBe("<paragraph>Texte</paragraph>");
+  });
+
+  it("remplace le corps et le titre dans une seule transaction", () => {
+    const current = makeDoc("Titre", "Avant");
+    let transactions = 0;
+    current.on("afterTransaction", () => (transactions += 1));
+    replaceDocumentContent(current, { body: Y.encodeStateAsUpdate(makeDoc("x", "Après")), title: "Renommée" });
+    expect(transactions).toBe(1);
+    expect(body(current)).toBe("<paragraph>Après</paragraph>");
+    expect(title(current)).toContain("Renommée");
+  });
+
+  it("garde les attributs non textuels (niveau des titres, début d'une liste)", () => {
+    const html =
+      '<h2>Section</h2><h3>Sous-section</h3><ol start="3"><li><p>trois</p></li></ol><p><strong>gras</strong></p>';
+    const current = makeDoc("Titre", "Avant");
+    replaceDocumentContent(current, { body: getBinaryDataFromDocumentEditorHTMLString(html) });
+    const { contentHTML } = getAllDocumentFormatsFromDocumentEditorBinaryData(Y.encodeStateAsUpdate(current), true);
+    expect(contentHTML).toContain("<h2");
+    expect(contentHTML).toContain("<h3");
+    expect(contentHTML).not.toContain("<h1");
+    expect(contentHTML).toMatch(/<ol[^>]*start="3"/);
+    expect(contentHTML).toContain("<strong>gras</strong>");
+  });
+
+  it("ne change rien sans corps ni titre", () => {
+    const current = makeDoc("Titre", "Texte");
+    replaceDocumentContent(current, {});
+    expect(body(current)).toBe("<paragraph>Texte</paragraph>");
+    expect(title(current)).toBe("<paragraph>Titre</paragraph>");
   });
 });
 

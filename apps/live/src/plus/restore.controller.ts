@@ -1,10 +1,13 @@
 /**
  * SPDX-License-Identifier: AGPL-3.0-only
- * plane-plus — lot 7 (historique des versions) : restauration d'une version demandée par l'API.
+ * plane-plus — lot 7 (historique des versions) : restauration d'une version demandée par l'API, et
+ * écriture du contenu d'une page par l'API (PUT / PATCH des routes de pages, SDK et MCP).
  *
  * POST /live/plus/pages/:pageId/replace-content/ (en-tête live-server-secret-key)
  * Ouvre le document par une connexion directe (chargé s'il ne l'est pas), remplace son corps dans une
- * transaction, puis l'enregistre aussitôt par l'API avec le ticket de la restauration. Les personnes qui
+ * transaction (et son titre si `title` est donné ; `replace_body: false` garde le corps), puis
+ * l'enregistre aussitôt par l'API avec le ticket. Un corps donné en HTML seulement est converti par
+ * getBinaryDataFromDocumentEditorHTMLString, comme à l'ouverture d'une page qui n'a pas encore de binaire. Les personnes qui
  * éditent la page reçoivent la restauration en direct ; leur prochain enregistrement la contient.
  */
 
@@ -16,7 +19,7 @@ import { getBinaryDataFromDocumentEditorHTMLString } from "@plane/editor/server"
 import { logger } from "@plane/logger";
 import { requireSecretKey } from "@/lib/auth-middleware";
 import type { HocusPocusServerContext } from "@/types";
-import { replaceDocumentBody } from "./replace-content";
+import { replaceDocumentContent } from "./replace-content";
 import { PlusTicketPageService } from "./ticket-page.service";
 
 export const restoreSchema = z.object({
@@ -27,6 +30,8 @@ export const restoreSchema = z.object({
   user_id: z.string().min(1),
   description_binary: z.string().default(""),
   description_html: z.string().default("<p></p>"),
+  replace_body: z.boolean().default(true),
+  title: z.string().max(255).optional(),
 });
 
 const PAGE_ID = /^[0-9a-f-]{36}$/i;
@@ -46,12 +51,15 @@ export class PlusRestoreController {
     const pageId = String(req.params.pageId ?? "");
     const parsed = restoreSchema.safeParse(req.body);
     if (!PAGE_ID.test(pageId) || !parsed.success) {
-      return res.status(400).json({ message: "Requête de restauration invalide." });
+      return res.status(400).json({ message: "Requête de remplacement du contenu invalide." });
     }
     const body = parsed.data;
-    const source = body.description_binary
-      ? new Uint8Array(Buffer.from(body.description_binary, "base64"))
-      : getBinaryDataFromDocumentEditorHTMLString(body.description_html);
+    let source: Uint8Array | undefined;
+    if (body.replace_body) {
+      source = body.description_binary
+        ? new Uint8Array(Buffer.from(body.description_binary, "base64"))
+        : getBinaryDataFromDocumentEditorHTMLString(body.description_html);
+    }
 
     const context: HocusPocusServerContext = {
       documentType: body.document_type,
@@ -64,13 +72,13 @@ export class PlusRestoreController {
     try {
       const connection = await this.hocusPocusServer.openDirectConnection(pageId, context);
       try {
-        await connection.transact((document) => replaceDocumentBody(document, source));
+        await connection.transact((document) => replaceDocumentContent(document, { body: source, title: body.title }));
       } finally {
         await connection.disconnect();
       }
     } catch (error) {
-      logger.error("PLUS_RESTORE: échec de la restauration", { pageId, error });
-      return res.status(500).json({ message: "La restauration n'a pas pu être appliquée." });
+      logger.error("PLUS_RESTORE: échec du remplacement du contenu", { pageId, error });
+      return res.status(500).json({ message: "Le contenu n'a pas pu être remplacé." });
     }
     return res.status(200).json({ stored: PlusTicketPageService.consumeStored(body.token) });
   }

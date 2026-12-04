@@ -24,8 +24,9 @@ from django.utils import timezone
 
 from plane.db.models import FileAsset, Issue, Page, PageVersion, ProjectMember
 from plane_plus.wiki import access as acl
+from plane_plus.wiki.services import LiveUnavailable
 
-from .models import EMBED, MANUAL, PageDiagram, PageVersionRestore, PageWorkItemLink
+from .models import EMBED, MANUAL, PageContentWrite, PageDiagram, PageVersionRestore, PageWorkItemLink
 
 logger = logging.getLogger("plane.plus.editor")
 
@@ -361,20 +362,83 @@ def restore_version(user, page, version):
 
 
 def restore_for_ticket(page_id, token, secret):
-    """Restauration en cours pour le serveur temps réel, ou None (secret ou ticket invalide)."""
+    """Ticket valide pour le serveur temps réel, ou None (secret ou ticket invalide).
+
+    Le ticket est une restauration de version (PageVersionRestore) ou une écriture du contenu par
+    l'API (PageContentWrite) : les deux portent la page, la personne (created_by) et applied_at.
+    """
     expected = live_secret()
     if not expected or not secret or not hmac.compare_digest(str(secret), expected):
         return None
     if not token:
         return None
-    restore = (
-        PageVersionRestore.objects.select_related("page", "created_by", "page__workspace")
-        .filter(page_id=page_id, token=token)
-        .first()
-    )
-    if restore is None or timezone.now() - restore.created_at > RESTORE_TICKET_LIFETIME:
-        return None
-    return restore
+    for model in (PageVersionRestore, PageContentWrite):
+        ticket = (
+            model.objects.select_related("page", "created_by", "page__workspace")
+            .filter(page_id=page_id, token=token)
+            .first()
+        )
+        if ticket is not None:
+            if timezone.now() - ticket.created_at > RESTORE_TICKET_LIFETIME:
+                return None
+            return ticket
+    return None
+
+
+def write_through_live(user, page, *, html=None, title=None):
+    """Écrit le corps (`html`) et/ou le titre (`title`) d'une page par le serveur temps réel.
+
+    Comme pour une restauration, le serveur temps réel remplace le corps du document Yjs (converti
+    depuis le HTML par le convertisseur de l'éditeur, celui qu'il emploie pour ouvrir une page qui
+    n'a qu'un HTML) puis enregistre la page par les routes « ticket » : document Yjs,
+    description_binary et description_html restent cohérents, y compris si la page est ouverte dans
+    un éditeur. S'il ne répond pas ou n'a pas enregistré la page : LiveUnavailable, et rien n'est
+    écrit en base.
+
+    Appelée hors de toute transaction : le serveur temps réel rappelle l'API avec le ticket, qui
+    doit donc être déjà enregistré.
+    """
+    if html is None and title is None:
+        return
+    base = live_url()
+    if not base:
+        raise LiveUnavailable(
+            "Le serveur temps réel n'est pas configuré (LIVE_BASE_URL) : le contenu de la page n'a pas été modifié."
+        )
+    ticket = PageContentWrite.objects.create(workspace_id=page.workspace_id, page=page, created_by=user)
+    project_ids = acl.page_project_ids(page)
+    payload = {
+        "token": ticket.token,
+        "document_type": document_type(page),
+        "workspace_slug": page.workspace.slug,
+        "project_id": str(project_ids[0]) if project_ids else None,
+        "user_id": str(user.id),
+        "description_binary": "",
+        "description_html": html if html is not None else "<p></p>",
+        "replace_body": html is not None,
+    }
+    if title is not None:
+        payload["title"] = title
+    stored = False
+    try:
+        response = requests.post(
+            f"{base}/plus/pages/{page.id}/replace-content/",
+            json=payload,
+            headers={"live-server-secret-key": live_secret()},
+            timeout=LIVE_TIMEOUT_SECONDS,
+        )
+        stored = response.status_code == 200 and response.json().get("stored") is True
+        if not stored:
+            logger.error("Écriture de la page %s : le serveur temps réel a répondu %s", page.id, response.status_code)
+    except (requests.RequestException, ValueError) as exc:
+        logger.error("Écriture de la page %s : serveur temps réel injoignable (%s)", page.id, exc)
+    finally:
+        ticket.delete()
+    if not stored:
+        raise LiveUnavailable(
+            "Le serveur temps réel n'a pas pu écrire le contenu de la page : rien n'a été modifié. "
+            "Réessayez dans un instant."
+        )
 
 
 def restore_payload(restore):

@@ -40,9 +40,11 @@ NOT_FOUND = "Page introuvable."
 
 
 class WikiView(PlusAPIView):
-    """Convertit les refus métier en réponses : 400 {"error": ...} ou 404."""
+    """Convertit les refus métier en réponses : 400 {"error": ...}, 404, ou 502 (serveur temps réel)."""
 
     def handle_exception(self, exc):
+        if isinstance(exc, services.LiveUnavailable):
+            return Response({"error": str(exc)}, status=status.HTTP_502_BAD_GATEWAY)
         if isinstance(exc, services.WikiNotFound):
             return Response({"error": str(exc)}, status=status.HTTP_404_NOT_FOUND)
         if isinstance(exc, services.WikiError):
@@ -136,7 +138,7 @@ class ProjectPagesEndpoint(WikiView):
 
 
 class PageDetailEndpoint(WikiView):
-    """GET / PATCH / DELETE d'une page. scope : wiki (api/v1 pages d'espace), project ou any (front)."""
+    """GET / PATCH / PUT / DELETE d'une page. scope : wiki (api/v1 pages d'espace), project ou any (front)."""
 
     scope = "any"
 
@@ -152,6 +154,14 @@ class PageDetailEndpoint(WikiView):
         if "parent_id" in request.data or "parent" in request.data:
             parent = request.data.get("parent_id", request.data.get("parent"))
             page = services.move_page(request.user, page, parent)
+        return Response(page_payload(page, request.user, detail=True))
+
+    @allow_permission(ALL_ROLES, level="WORKSPACE")
+    def put(self, request, slug, page_id, project_id=None):
+        """Chemin du SDK (update_workspace_page, update_project_page) : même mise à jour partielle que
+        PATCH (modèle UpdatePage). Le titre comme le contenu passent par le serveur temps réel."""
+        page, _ = _editable_page(request.user, slug, page_id, self.scope, project_id)
+        page = services.update_page(request.user, page, request.data, title_through_live=True)
         return Response(page_payload(page, request.user, detail=True))
 
     @allow_permission(ALL_ROLES, level="WORKSPACE")

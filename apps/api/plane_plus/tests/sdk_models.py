@@ -51,6 +51,24 @@ class Page(BaseModel):
     page_collection_id: str | None = None
 
 
+class UpdatePage(BaseModel):
+    """Corps de update_workspace_page / update_project_page (PUT), envoyé par
+    model_dump(exclude_none=True, mode="json")."""
+
+    model_config = ConfigDict(extra="ignore", populate_by_name=True)
+
+    name: str | None = None
+    description_html: str | None = None
+    access: int | None = None
+    color: str | None = None
+    is_locked: bool | None = None
+    archived_at: str | None = None
+    view_props: Any | None = None
+    logo_props: Any | None = None
+    external_id: str | None = None
+    external_source: str | None = None
+
+
 class PaginatedPageResponse(PaginatedResponse):
     model_config = ConfigDict(extra="allow", populate_by_name=True)
 

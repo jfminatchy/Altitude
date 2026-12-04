@@ -56,6 +56,25 @@ class PageVersionRestore(TimestampedModel):
         ordering = ("-created_at",)
 
 
+class PageContentWrite(TimestampedModel):
+    """Écriture du contenu d'une page par l'API (SDK, MCP, routes du wiki).
+
+    Le contenu d'une page appartient au document du serveur temps réel : l'API lui demande de
+    remplacer le corps (et le titre) du document, et il enregistre la page par les routes « ticket »
+    (voir views.LiveTicket*), avec ce `token`, au nom de `created_by`. La ligne est effacée dès la
+    réponse du serveur temps réel : elle ne sert que pendant l'écriture.
+    """
+
+    workspace = models.ForeignKey("db.Workspace", on_delete=models.CASCADE, related_name="+")
+    page = models.ForeignKey("db.Page", on_delete=models.CASCADE, related_name="plus_content_writes")
+    token = models.CharField(max_length=64, unique=True, default=new_token)
+    applied_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        db_table = "plus_page_content_writes"
+        ordering = ("-created_at",)
+
+
 class PageWorkItemLink(TimestampedModel):
     """4.5 : une page cite une tâche (bloc « tâche » dans son contenu, ou lien posé à la main)."""
 

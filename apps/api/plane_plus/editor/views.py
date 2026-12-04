@@ -4,8 +4,9 @@
 Le rôle dans l'espace (ou le projet) est vérifié par allow_permission ; le droit sur la page par
 plane_plus.wiki.access, sur la tâche par l'appartenance au projet. Un refus de lecture répond 404.
 
-Les vues « ticket » (LiveTicket*) ne servent que le serveur temps réel pendant une restauration :
-elles demandent le secret partagé LIVE_SERVER_SECRET_KEY ET le ticket de la restauration.
+Les vues « ticket » (LiveTicket*) ne servent que le serveur temps réel pendant une restauration ou
+une écriture du contenu par l'API : elles demandent le secret partagé LIVE_SERVER_SECRET_KEY ET le
+ticket (restauration ou écriture).
 """
 
 import json
@@ -102,10 +103,11 @@ class PageVersionRestoreEndpoint(EditorView):
 
 
 class LiveTicketView(APIView):
-    """Le serveur temps réel lit et enregistre la page pendant une restauration.
+    """Le serveur temps réel lit et enregistre la page pendant une restauration ou une écriture par l'API.
 
     Pas de session ni de clé d'API : en-têtes `live-server-secret-key` (secret partagé) et
-    `x-plus-restore-token` (ticket de la restauration, valable quelques minutes, pour cette page).
+    `x-plus-restore-token` (ticket de la restauration ou de l'écriture, valable quelques minutes,
+    pour cette page).
     """
 
     authentication_classes = []

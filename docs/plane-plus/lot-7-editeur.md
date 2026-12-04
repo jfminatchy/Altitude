@@ -29,6 +29,14 @@ Une page ouverte est un document Yjs en mémoire dans `apps/live`, enregistré t
 
 Si le serveur temps réel ne répond pas, rien n'est appliqué : la version préparée est retirée et l'API répond 400 « Le serveur temps réel n'a pas pu appliquer la restauration ». Le bouton « Restaurer » du panneau de Plane utilise ce même chemin (accroche dans `main-content.tsx`).
 
+### Écriture du contenu par l'API (PUT / PATCH des pages)
+
+Même chemin pour `PUT` (SDK : `update_workspace_page`, `update_project_page`, outil MCP `page` action `update`) et `PATCH` des routes de pages (API v1 et `api/plus/wiki/`) quand `description_html` change : l'API (`write_through_live`) crée un ticket d'écriture (`plus_page_content_writes`, effacé dès la réponse), puis demande au serveur temps réel de remplacer le corps (HTML converti par `getBinaryDataFromDocumentEditorHTMLString`, le convertisseur qu'il emploie déjà pour ouvrir une page qui n'a qu'un HTML) et, si le nom change, le fragment `title`. Le serveur temps réel enregistre la page par les routes « ticket » : document Yjs, `description_binary` et `description_html` restent cohérents, même si la page est ouverte. Ensuite seulement, l'API enregistre les autres champs.
+
+- Serveur temps réel injoignable, non configuré ou page non enregistrée : **502** et rien n'est écrit.
+- `PUT` avec un nom seul passe aussi par le serveur temps réel (le titre de l'éditeur vient du document Yjs). `PATCH` avec un nom seul reste une écriture en base : c'est la route qu'appelle le serveur temps réel quand on renomme la page dans l'éditeur.
+- Le remplacement copie les nœuds avec tous leurs attributs : `Y.XmlElement.clone()` ne gardait que les attributs texte, et une restauration ramenait les titres de niveau 2 et 3 au niveau 1.
+
 **Réglage** : l'API joint le serveur temps réel par `LIVE_BASE_URL` + `LIVE_BASE_PATH` (réglage de Plane, `settings.LIVE_URL`). Si cette adresse n'est pas joignable depuis le conteneur de l'API (ex. pile locale : `http://localhost:3100` depuis le conteneur), définir **`PLUS_LIVE_URL`** (ex. `http://host.docker.internal:3100/live`). `LIVE_SERVER_SECRET_KEY` doit être le même dans l'API et le serveur temps réel (c'est déjà le cas dans les `.env` de Plane).
 
 ## Droits
@@ -51,6 +59,7 @@ Refus de lecture : 404, comme au lot 6.
 | Table                        | Contenu                                                                                                                                                            |
 | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `plus_page_version_restores` | Journal des restaurations : page, version restaurée (et sa date), version « avant », version « après », auteur, ticket du serveur temps réel, `applied_at`         |
+| `plus_page_content_writes`   | Tickets d'écriture du contenu par l'API : page, auteur, ticket ; chaque ligne est effacée dès la réponse du serveur temps réel                                     |
 | `plus_page_work_item_links`  | Liens page ↔ tâche : `source` = `embed` (bloc dans la page, tenu à jour par un signal `post_save` sur `Page`) ou `manual` (API) ; unique par page, tâche et source |
 | `plus_page_diagrams`         | Révisions des diagrammes : page, titre, XML, image (clé étrangère vers `file_assets`), révision précédente                                                         |
 
@@ -177,7 +186,7 @@ Elle renvoie `project_id`, `page_plan`, `page_architecture`, `version_oldest`, `
 ## Limites connues
 
 - **Textes en français uniquement**, comme les lots précédents (sauf le libellé de Plane « Mettre en évidence les modifications »).
-- **Insérer une tâche ou un diagramme par l'API** : l'outil officiel `page` (`update`) réécrit tout le HTML et ne passe pas par le serveur temps réel ; on peut y écrire `<issue-embed-component entity_identifier="<tâche>" project_identifier="<projet>" workspace_identifier="<slug>" entity_name="issue">` et `<drawio-component diagram_id="<révision>">` (révision créée par `POST …/diagrams/`), sur une page que personne n'édite.
+- **Insérer une tâche ou un diagramme par l'API** : l'outil officiel `page` (`update`) réécrit tout le HTML (par le serveur temps réel) ; on peut y écrire `<issue-embed-component entity_identifier="<tâche>" project_identifier="<projet>" workspace_identifier="<slug>" entity_name="issue">` et `<drawio-component diagram_id="<révision>">` (révision créée par `POST …/diagrams/`). Une saisie faite au même instant dans l'éditeur est gardée, mais le reste du corps est remplacé.
 - **Une page dupliquée** garde l'identifiant des révisions de diagramme de la page d'origine : elles restent lisibles par qui peut lire la page d'origine ; modifier le diagramme dans la copie crée une révision rattachée à la copie.
 - **Comparaison** : au niveau des blocs de texte (pas de mise en forme, ni d'attributs comme une couleur) ; les images sont signalées sans être comparées.
 - **diagrams.net** : l'éditeur par défaut est `https://embed.diagrams.net` (Internet). Hors ligne, héberger diagrams.net (image Docker `jgraph/drawio`) et régler `PLUS_DRAWIO_URL`.

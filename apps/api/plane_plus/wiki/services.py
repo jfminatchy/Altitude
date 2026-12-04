@@ -5,6 +5,8 @@ Les vues restent minces : elles vérifient le rôle dans l'espace (allow_permiss
 appellent ces fonctions, qui lèvent WikiError avec un message en français.
 """
 
+from crum import impersonate
+from django.apps import apps
 from django.db import transaction
 from django.db.models import Max
 from django.utils import timezone
@@ -38,6 +40,10 @@ class WikiError(Exception):
 
 class WikiNotFound(WikiError):
     """Objet introuvable ou invisible pour l'utilisateur (404, sans confirmer qu'il existe)."""
+
+
+class LiveUnavailable(WikiError):
+    """Le serveur temps réel n'a pas écrit le contenu de la page : 502, rien n'a été enregistré."""
 
 
 # --- Outils ------------------------------------------------------------------------------
@@ -203,9 +209,17 @@ def create_page(user, workspace, data, project=None):
     return page
 
 
-@transaction.atomic
-def update_page(user, page, data):
-    """Modifie les propriétés d'une page (accès EDIT vérifié par l'appelant)."""
+def update_page(user, page, data, *, title_through_live=False):
+    """Modifie une page (accès EDIT vérifié par l'appelant). Mise à jour partielle : seules les clés
+    présentes dans `data` changent.
+
+    Le contenu (description_html) appartient au document du serveur temps réel : il est écrit par
+    lui (plane_plus.editor.services.write_through_live), qui enregistre ensuite la page ; s'il ne
+    répond pas, LiveUnavailable est levée et rien n'est écrit. Le titre suit le même chemin quand
+    le contenu change, ou toujours si `title_through_live` (PUT du SDK). Le PATCH seul d'un titre
+    reste une écriture en base : c'est aussi le chemin du serveur temps réel quand on renomme la
+    page dans l'éditeur, qui ne doit pas le rappeler.
+    """
     if page.archived_at:
         raise WikiError("La page est archivée : restaurez-la avant de la modifier.")
     changes = {key: data[key] for key in PAGE_FIELDS + PAGE_FIELDS_EXTERNAL if key in data}
@@ -215,20 +229,36 @@ def update_page(user, page, data):
         changes["access"] = parse_access(changes["access"])
         if changes["access"] != page.access and not acl.can_manage_page(user, page):
             raise WikiError("Seul le propriétaire de la page peut changer sa visibilité.")
-    old_html = page.description_html
     if "description_html" in changes:
         changes["description_html"] = clean_html(changes["description_html"])
     if "name" in changes:
         changes["name"] = (changes["name"] or "").strip()
     if "is_locked" in changes:
         changes["is_locked"] = bool(changes["is_locked"])
-    for key, value in changes.items():
-        setattr(page, key, value)
-    page.save()
-    if "description_html" in changes:
-        page_transaction.delay(
-            new_description_html=page.description_html, old_description_html=old_html, page_id=page.id
+
+    html = changes.pop("description_html", None)
+    body_changed = html is not None and html != page.description_html
+    title_changed = "name" in changes and changes["name"] != page.name
+    if body_changed or (title_through_live and title_changed):
+        if not apps.is_installed("plane_plus.editor"):
+            raise LiveUnavailable("L'écriture du contenu passe par le serveur temps réel : activez plane_plus.editor.")
+        # Import local : plane_plus.editor dépend de plane_plus.wiki, pas l'inverse.
+        from plane_plus.editor.services import write_through_live
+
+        # Tout est vérifié : le serveur temps réel écrit le contenu, puis on relit la page enregistrée.
+        write_through_live(
+            user,
+            page,
+            html=html if body_changed else None,
+            title=changes["name"] if title_changed else None,
         )
+        page.refresh_from_db()
+    if changes:
+        # Au nom de la personne, même appelée par clé d'API (sinon Plane efface created_by et updated_by).
+        with transaction.atomic(), impersonate(user):
+            for key, value in changes.items():
+                setattr(page, key, value)
+            page.save()
     return page
 
 
