@@ -70,14 +70,22 @@ export const PlusDrawioExtension = PlusDrawioExtensionConfig.extend({
 
 export const PlusDatabaseExtension = PlusDatabaseExtensionConfig.extend({
   addNodeView() {
-    return ReactNodeViewRenderer((props: NodeViewProps) => {
-      const render = getPlusEditorRenderers().database;
-      return (
-        <NodeViewWrapper data-drag-handle="">
-          {render ? render(toViewProps<TPlusDatabaseAttributes>(props)) : <Fallback label="Base de données" />}
-        </NodeViewWrapper>
-      );
-    });
+    return ReactNodeViewRenderer(
+      (props: NodeViewProps) => {
+        const render = getPlusEditorRenderers().database;
+        return (
+          <NodeViewWrapper>
+            {render ? render(toViewProps<TPlusDatabaseAttributes>(props)) : <Fallback label="Base de données" />}
+          </NodeViewWrapper>
+        );
+      },
+      {
+        // La base a ses propres clics, saisies et glisser-déposer (cartes du tableau en colonnes) :
+        // l'éditeur de la page ignore les événements qui viennent de l'intérieur du bloc. Le bloc
+        // se déplace par la poignée latérale de l'éditeur.
+        stopEvent: () => true,
+      }
+    );
   },
 });
 

@@ -99,7 +99,10 @@ class PageDbNotFound(PageDbError):
 
 
 def readable_page(user, slug, page_id):
-    page = Page.objects.filter(pk=page_id, workspace__slug=slug).select_related("workspace").first()
+    page_id = _uuid(page_id)
+    page = (
+        Page.objects.filter(pk=page_id, workspace__slug=slug).select_related("workspace").first() if page_id else None
+    )
     level = acl.page_access(user, page) if page is not None else None
     if level is None:
         raise PageDbNotFound("Page introuvable.")
@@ -921,6 +924,8 @@ def query_rows(user, database, *, sorts=None, filters=None):
         column = columns.get(item.get("column"))
         if column is None or item.get("operator") not in OPERATORS[column.type]:
             continue
+        if item["operator"] not in (*EMPTY_OPS, "checked", "unchecked") and item.get("value") in (None, ""):
+            continue  # filtre en cours de saisie : pas encore de valeur
         rows = [
             r
             for r in rows

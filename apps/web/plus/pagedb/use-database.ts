@@ -19,7 +19,7 @@ const REFRESH_MS = 15_000;
 export const showError = (title: string) => (error: unknown) =>
   setToast({ type: "error", title, message: (error as Error).message });
 
-export function usePlusDatabase(workspaceSlug: string, databaseId: string | null) {
+export function usePlusDatabase(workspaceSlug: string, databaseId: string | null, readOnly = false) {
   const [local, setLocal] = useState<{ sorts: TPlusSort[]; filters: TPlusFilter[] } | null>(null);
   const key = databaseId ? ["PLUS_PAGEDB", workspaceSlug, databaseId, JSON.stringify(local)] : null;
   const { data, error, mutate, isLoading } = useSWR(
@@ -28,7 +28,8 @@ export function usePlusDatabase(workspaceSlug: string, databaseId: string | null
     { refreshInterval: REFRESH_MS, revalidateOnFocus: true }
   );
   const id = databaseId ?? "";
-  const canEdit = !!data?.can_edit;
+  // readOnly : bloc affiché dans un éditeur en lecture seule (aperçu d'une version de la page).
+  const canEdit = !!data?.can_edit && !readOnly;
 
   const run = useCallback(
     async <T>(title: string, action: () => Promise<T>): Promise<T | undefined> => {
@@ -51,7 +52,7 @@ export function usePlusDatabase(workspaceSlug: string, databaseId: string | null
   const setView = useCallback(
     (patch: Partial<TPlusView>) => {
       if (!data) return;
-      if (!data.can_edit) {
+      if (!canEdit) {
         if (patch.sorts || patch.filters)
           setLocal((current) => ({
             sorts: patch.sorts ?? current?.sorts ?? data.view.sorts,
@@ -62,7 +63,7 @@ export function usePlusDatabase(workspaceSlug: string, databaseId: string | null
       void mutate({ ...data, view: { ...data.view, ...patch } }, false);
       void run("Vue non enregistrée", () => plusPageDbService.updateDatabase(workspaceSlug, id, { view: patch }));
     },
-    [data, id, mutate, run, workspaceSlug]
+    [canEdit, data, id, mutate, run, workspaceSlug]
   );
 
   const setCell = useCallback(

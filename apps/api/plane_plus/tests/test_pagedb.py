@@ -323,6 +323,8 @@ class TestColumnsAndView:
         assert titles(mine.data) == ["A"]
         expensive = [{"column": "Prix", "operator": "gte", "value": "7"}, {"column": "Fait", "operator": "unchecked"}]
         assert titles(admin_client.get(url, {"filters": json.dumps(expensive)}).data) == ["B"]
+        pending = [{"column": "Titre", "operator": "is", "value": None}]  # valeur pas encore saisie : ignoré
+        assert len(admin_client.get(url, {"filters": json.dumps(pending)}).data) == 4
         text = [{"column": "Titre", "operator": "contains", "value": "a"}]
         assert titles(admin_client.get(url, {"filters": json.dumps(text)}).data) == ["A"]
 
@@ -524,6 +526,8 @@ class TestCsvAndMore:
     def test_copie_dans_une_autre_page(self, admin_client, workspace, typed_db, create_user, wiki_page):
         services.add_rows(create_user, typed_db, [{"Titre": "X", "État": "Fait"}])
         services.update_database(create_user, typed_db, {"view": {"layout": "board", "group_by": "État"}})
+        bad = admin_client.post(db_url(workspace, typed_db, "duplicate/"), {"page_id": "pas-un-id"}, format="json")
+        assert bad.status_code == 404
         target = wiki_page("Copie")
         copy = admin_client.post(db_url(workspace, typed_db, "duplicate/"), {"page_id": str(target.id)}, format="json")
         assert copy.status_code == 201

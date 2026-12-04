@@ -153,7 +153,14 @@ Elle renvoie `project_id`, `page_deliverables`, `database_deliverables`, `page_s
 
 ## Vérifications faites
 
-Voir la fin de cette fiche (« Résultats »).
+- 29 tests `plane_plus/tests/test_pagedb.py` : création (par défaut, colonnes, CSV), valeurs de chaque type et formes lisibles, refus des valeurs invalides (messages), ajout de plusieurs lignes tout ou rien, tâche illisible masquée, colonnes (doublon, type inconnu, alias `workitem`, conversion de type, choix retirés), tri (vides à la fin), filtres (dont « me », filtre sans valeur ignoré), vue enregistrée et `apply_view`, droits (wiki publique, invité, non-membre, autre espace, page privée, partages lecture / modification, page verrouillée, page de projet et invité du projet), **accès par clé d'API**, export / import CSV aller-retour, import qui crée colonnes et choix, copie dans une autre page, données de démonstration (relançables). `plane_plus` complet (13 applications) : **522 passés**.
+- Suite complète de Plane avec les 13 applications (`…,plane_plus.customers,plane_plus.pagedb`) : **2313 passés**. `migrations_lockfile.txt` inchangé.
+- Serveur temps réel : vitest **83 passés** (dont `tests/plus/database-block.test.ts` : le bloc survit à l'aller-retour HTML → Yjs → HTML), `check:types`.
+- `packages/editor` : `check:types`, `oxlint`, `oxfmt`, compilation (`pnpm turbo run build --filter=@plane/editor`).
+- Front : `check:types --filter=web`, `oxlint plus` (0 avertissement), `oxfmt --check plus`.
+- MCP : `ruff`, `pytest` **1875 passés** (48 ignorés).
+
+**Pas d'essai dans l'application locale** (pile `plane-plus-dev` réservée à l'orchestrateur) : le scénario `lot-12.py` fait le parcours. Points à regarder lors de l'essai réel : déplacer le bloc par la poignée latérale de l'éditeur (le bloc ignore les événements de l'éditeur pour que le glisser-déposer des cartes ne déplace pas le bloc), insertion par « / » avec deux navigateurs ouverts sur la page.
 
 ## Limites connues
 

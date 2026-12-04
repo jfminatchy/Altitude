@@ -96,7 +96,7 @@ function DatabaseView(props: {
   editable: boolean;
 }) {
   const { databaseId, workspaceSlug, pageId, onDeleted, onReplace, editable } = props;
-  const api = usePlusDatabase(workspaceSlug, databaseId);
+  const api = usePlusDatabase(workspaceSlug, databaseId, !editable);
   const { data, error } = api;
 
   if (error) {
