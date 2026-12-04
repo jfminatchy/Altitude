@@ -142,14 +142,14 @@ Corps de création (v1 et v2) : `{"duration": 90, "description": "…", "date": 
 
 ## MCP
 
-| Besoin                                                    | Outil                                           | Actions                                                                                                                     |
-| --------------------------------------------------------- | ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| Saisir, lister, modifier, supprimer du temps              | **`work_log` (officiel)**                       | `list`, `create`, `update`, `delete` — sans modification (routes v1 servies par plane-plus)                                 |
-| Total par tâche d'un projet                               | **`project` (officiel)**                        | `worklog_summary`                                                                                                           |
-| Saisir à une date ou pour un membre, semaines, validation | `plus_timesheet` (`plane_mcp/plus/worklogs.py`) | `issue_logs`, `log`, `week`, `project_week`, `submit`, `withdraw`, `approvals`, `submission`, `approve`, `reject`, `reopen` |
-| Exports (tout type déclaré sur le serveur)                | `plus_export` (`plane_mcp/plus/exports.py`)     | `kinds`, `create`, `list`, `status`, `download`                                                                             |
+| Besoin                                                    | Outil                                                                  | Actions                                                                                                                                                                                                                                   |
+| --------------------------------------------------------- | ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Saisir, lister, modifier, supprimer du temps              | **`work_log` (officiel)**                                              | `list`, `create`, `update`, `delete` — sans modification (routes v1 servies par plane-plus)                                                                                                                                               |
+| Total par tâche d'un projet                               | **`project` (officiel)**                                               | `worklog_summary`                                                                                                                                                                                                                         |
+| Saisir à une date ou pour un membre, semaines, validation | `plus_work` (`plane_mcp/plus/plus_work.py`, outil regroupé des tâches) | `timesheet_issue_logs`, `timesheet_log`, `timesheet_week`, `timesheet_project_week`, `timesheet_submit`, `timesheet_withdraw`, `timesheet_approvals`, `timesheet_submission`, `timesheet_approve`, `timesheet_reject`, `timesheet_reopen` |
+| Exports (tout type déclaré sur le serveur)                | `plus_work`                                                            | `export_kinds`, `export_create`, `export_list`, `export_status`, `export_download`                                                                                                                                                        |
 
-Essais faits contre un serveur plane-plus d'essai (conteneur de test, `live_seed`) : `work_log` create/list/update/delete, `project worklog_summary`, `plus_timesheet week` et `log`, `plus_export kinds` ; et le SDK v2 lui-même (`create`, `list`, `iterate`, `retrieve`, `update`, `summary`, `delete`, erreur 400 lue comme `PlaneAPIError`).
+Essais faits contre un serveur plane-plus d'essai (conteneur de test, `live_seed`) : `work_log` create/list/update/delete, `project worklog_summary`, `plus_work` (`timesheet_week`, `timesheet_log`, `timesheet_submit`, `export_kinds`, `export_create`, `export_status`) ; et le SDK v2 lui-même (`create`, `list`, `iterate`, `retrieve`, `update`, `summary`, `delete`, erreur 400 lue comme `PlaneAPIError`).
 
 Commandes pour l'orchestrateur (instance locale, données de démonstration chargées) :
 
@@ -160,15 +160,15 @@ P=<id du projet APP> I=<id de la tâche worklogs_issue_id>
 uv run python scripts/plus_smoke.py work_log "{\"action\":\"create\",\"project_id\":\"$P\",\"workitem_id\":\"$I\",\"duration\":45,\"description\":\"Essai\"}"
 uv run python scripts/plus_smoke.py work_log "{\"action\":\"list\",\"project_id\":\"$P\",\"workitem_id\":\"$I\"}"
 uv run python scripts/plus_smoke.py project "{\"action\":\"worklog_summary\",\"project_id\":\"$P\"}"
-uv run python scripts/plus_smoke.py plus_timesheet '{"action":"week"}'
-uv run python scripts/plus_smoke.py plus_timesheet "{\"action\":\"log\",\"project_id\":\"$P\",\"workitem_id\":\"$I\",\"duration\":30,\"date\":\"<lundi de la semaine>\"}"
-uv run python scripts/plus_smoke.py plus_timesheet '{"action":"approvals"}'
-uv run python scripts/plus_smoke.py plus_timesheet '{"action":"submission","submission_id":"<worklogs_pending_submission_id>"}'
-uv run python scripts/plus_smoke.py plus_timesheet '{"action":"reject","submission_id":"<worklogs_pending_submission_id>","reason":"Essai"}'
-uv run python scripts/plus_smoke.py plus_export '{"action":"kinds"}'
-uv run python scripts/plus_smoke.py plus_export '{"action":"create","kind":"worklogs","format":"xlsx"}'
-uv run python scripts/plus_smoke.py plus_export '{"action":"status","job_id":"<id>"}'
-uv run python scripts/plus_smoke.py plus_export '{"action":"download","job_id":"<id>"}'
+uv run python scripts/plus_smoke.py plus_work '{"action":"timesheet_week"}'
+uv run python scripts/plus_smoke.py plus_work "{\"action\":\"timesheet_log\",\"project_id\":\"$P\",\"workitem_id\":\"$I\",\"duration\":30,\"date\":\"<lundi de la semaine>\"}"
+uv run python scripts/plus_smoke.py plus_work '{"action":"timesheet_approvals"}'
+uv run python scripts/plus_smoke.py plus_work '{"action":"timesheet_submission","submission_id":"<worklogs_pending_submission_id>"}'
+uv run python scripts/plus_smoke.py plus_work '{"action":"timesheet_reject","submission_id":"<worklogs_pending_submission_id>","reason":"Essai"}'
+uv run python scripts/plus_smoke.py plus_work '{"action":"export_kinds"}'
+uv run python scripts/plus_smoke.py plus_work '{"action":"export_create","kind":"worklogs","format":"xlsx"}'
+uv run python scripts/plus_smoke.py plus_work '{"action":"export_status","job_id":"<id>"}'
+uv run python scripts/plus_smoke.py plus_work '{"action":"export_download","job_id":"<id>"}'
 ```
 
 ## Données de démonstration
@@ -198,4 +198,4 @@ Scénario de captures : `docs/plane-plus/scenarios/lot-3.py` (8 captures : propr
 - **Le front ne propose pas de saisir pour un autre membre** : l'API le permet aux administrateurs (`logged_by`).
 - **Une tâche déplacée vers un autre projet garde ses saisies sur l'ancien projet** (le projet est enregistré dans la saisie, pour les feuilles et la validation).
 - **Le lien de téléchargement pointe vers l'adresse du stockage** vue par le serveur (`AWS_S3_ENDPOINT_URL`, ou l'hôte de la requête avec MinIO) ; comme les exports de Plane.
-- **MCP** : la surface passe de 34 à 36 outils ; le test `test_tool_count_is_within_client_caps` du MCP (plafond 35) échoue en plus des 12 échecs déjà présents depuis le lot 1 (README, budget, ordre, nom des modules `plus/`). `plus_export` est générique : le lot 8 n'aura pas besoin d'un outil de plus pour ses exports.
+- **MCP** : toutes les actions du lot 3 sont dans l'outil regroupé `plus_work` (règle des 4 outils plane-plus) ; ses actions `export_*` sont génériques, le lot 8 n'a pas besoin d'outil de plus pour ses exports.
