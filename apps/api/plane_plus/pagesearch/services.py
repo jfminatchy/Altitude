@@ -9,7 +9,7 @@ from django.db import IntegrityError, transaction
 from django.db.models import Count, F, Max
 from django.utils import timezone
 
-from plane.db.models import Page, PageVersion
+from plane.db.models import Page, PageVersion, User
 
 from plane_plus.wiki import access as wiki_access
 
@@ -243,7 +243,7 @@ def page_stats(user, workspace, page, params) -> dict:
     per_author = versions.values("owned_by").annotate(modifications=Count("id"), last_modified_at=Max("last_saved_at"))
     by_author = {row["owned_by"]: row for row in per_author}
     contributor_ids = set(by_author) | {page.owned_by_id}
-    users = {u.id: u for u in type(user).objects.filter(id__in=contributor_ids)}
+    users = {u.id: u for u in User.objects.filter(id__in=contributor_ids)}
     contributors = []
     for uid in contributor_ids:
         row = by_author.get(uid, {})
