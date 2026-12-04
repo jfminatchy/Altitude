@@ -59,7 +59,9 @@ def main(out_dir: str, state_file: str, ids_file: str) -> None:
 
         # 3. « Nouvelle tâche » avec le choix du modèle (fenêtre refermée sans créer)
         page.goto(f"{BASE}/{ws}/projects/{project}/issues/")
-        page.get_by_role("button", name=re.compile("^(Add work item|Nouvelle tâche)$", re.I)).first.click()
+        page.get_by_role(
+            "button", name=re.compile("^(Add work item|Ajouter un élément de travail|Nouvelle tâche)$", re.I)
+        ).first.click()
         template_select = page.get_by_label("Créer depuis un modèle")
         template_select.wait_for()
         template_select.select_option(label="Rapport d'anomalie")
