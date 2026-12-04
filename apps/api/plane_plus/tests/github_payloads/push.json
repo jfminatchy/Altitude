@@ -1,0 +1,38 @@
+{
+  "ref": "refs/heads/web-1-formulaire-contact",
+  "before": "6113728f27ae82c7b1a177c8d03f9e96e0adf246",
+  "after": "a10867b14bb761a232cd80139fbd4c0d33264240",
+  "created": false,
+  "deleted": false,
+  "forced": false,
+  "compare": "https://github.com/Acme/site-web/compare/6113728f27ae...a10867b14bb7",
+  "commits": [
+    {
+      "id": "0d1a26e67d8f5eaf1f6ba5c57fc3c7d91ac0fd1c",
+      "tree_id": "f9d2a07e9488b91af2641b26b9407fe22a451433",
+      "distinct": true,
+      "message": "WEB-1 : valider l'adresse e-mail du formulaire de contact\n\nLe champ acceptait les adresses sans domaine.",
+      "timestamp": "2026-12-03T14:12:09+01:00",
+      "url": "https://github.com/Acme/site-web/commit/0d1a26e67d8f5eaf1f6ba5c57fc3c7d91ac0fd1c",
+      "author": {"name": "Jean Martin", "email": "jean.martin@acme.fr", "username": "jmartin"},
+      "committer": {"name": "GitHub", "email": "noreply@github.com", "username": "web-flow"},
+      "added": [], "removed": [], "modified": ["src/contact/form.ts"]
+    },
+    {
+      "id": "a10867b14bb761a232cd80139fbd4c0d33264240",
+      "tree_id": "8a6d2ad4b3e2d9d5bd0ad2a3c0bf0e6a8c1d3f44",
+      "distinct": true,
+      "message": "Mise à jour des dépendances (sans tâche)",
+      "timestamp": "2026-12-03T14:20:41+01:00",
+      "url": "https://github.com/Acme/site-web/commit/a10867b14bb761a232cd80139fbd4c0d33264240",
+      "author": {"name": "Jean Martin", "email": "jean.martin@acme.fr", "username": "jmartin"},
+      "committer": {"name": "Jean Martin", "email": "jean.martin@acme.fr", "username": "jmartin"},
+      "added": [], "removed": [], "modified": ["package.json"]
+    }
+  ],
+  "head_commit": {"id": "a10867b14bb761a232cd80139fbd4c0d33264240"},
+  "repository": {"id": 812345678, "name": "site-web", "full_name": "Acme/site-web", "private": true,
+                 "html_url": "https://github.com/Acme/site-web", "default_branch": "main"},
+  "pusher": {"name": "jmartin", "email": "jean.martin@acme.fr"},
+  "sender": {"login": "jmartin", "id": 1234567, "type": "User"}
+}
