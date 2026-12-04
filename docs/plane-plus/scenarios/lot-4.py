@@ -43,7 +43,8 @@ def main(out_dir: str, state_file: str, ids_file: str) -> None:
         # 1. Liste des projets : l'état de chaque projet et le filtre par état
         page.goto(f"{BASE}/{WS}/projects/")
         page.get_by_text("Application mobile").first.wait_for()
-        page.get_by_text("En cours", exact=True).first.wait_for()
+        # Pastille d'état d'une carte (« En cours » est aussi un état de tâche, caché ailleurs dans la page).
+        page.locator('[title^="État du projet"]').first.wait_for()
         page.locator("summary", has_text="État").click()
         page.get_by_text("Tout afficher").wait_for()
         shot(
@@ -105,10 +106,15 @@ def main(out_dir: str, state_file: str, ids_file: str) -> None:
         # 7. Menu « … » d'un module : Vue d'ensemble et Mises à jour (prise au mieux : la capture est ignorée si le menu ne s'ouvre pas)
         try:
             page.goto(f"{project}/modules")
-            page.get_by_text("Paiement").first.wait_for(timeout=10_000)
-            # Un seul module dans le projet de démonstration : le premier menu est le sien.
-            page.get_by_role("button", name=MODULE_MENU).first.click(timeout=5_000)
-            page.get_by_text("Mises à jour").first.wait_for(timeout=5_000)
+            # La liste des modules est lente à charger ; d'autres lots ajoutent des modules (« Paiements ») :
+            # on vise la ligne du module « Paiement » exactement.
+            name = page.get_by_text("Paiement", exact=True).first
+            name.wait_for(timeout=60_000)
+            menu_button = page.get_by_role("button", name=MODULE_MENU)
+            # Le plus petit bloc qui contient à la fois le nom « Paiement » et un bouton de menu : sa ligne.
+            row = page.locator("div").filter(has=page.get_by_text("Paiement", exact=True)).filter(has=menu_button).last
+            row.get_by_role("button", name=MODULE_MENU).first.click(timeout=10_000)
+            page.get_by_role("menuitem", name="Mises à jour").wait_for(timeout=10_000)
             shot(
                 "lot4-07-menu-module.png",
                 "Menu « … » d'un module : « Vue d'ensemble » et « Mises à jour ». Le menu d'un cycle propose aussi "
