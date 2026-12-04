@@ -4,7 +4,7 @@
  */
 
 import { useState } from "react";
-import { sortBy } from "lodash-es";
+import { orderBy } from "lodash-es";
 import { observer } from "mobx-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -34,9 +34,8 @@ export const PlusWikiHome = observer(function PlusWikiHome() {
   );
   const [isCreatingCollection, setIsCreatingCollection] = useState(false);
 
-  const recent = sortBy(tree, (p) => p.updated_at ?? "")
-    .toReversed()
-    .slice(0, 8);
+  // orderBy plutôt que toReversed() : la cible TypeScript du front s'arrête avant ES2023.
+  const recent = orderBy(tree, [(p) => p.updated_at ?? ""], ["desc"]).slice(0, 8);
 
   const createPage = async () => {
     try {
