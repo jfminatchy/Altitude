@@ -26,6 +26,8 @@ import { GanttChartRowList } from "@/components/gantt-chart/blocks/block-row-lis
 import { GanttChartBlocksList } from "@/components/gantt-chart/blocks/blocks-list";
 import { IssueBulkOperationsRoot } from "@/components/issues/bulk-operations";
 import { useBulkOperationStatus } from "@/hooks/use-bulk-operation-status";
+// plane-plus : flèches des dépendances entre les barres (lot 5, voir PATCHES.md)
+import { PlusGanttDependencies } from "@/plus/bulk/gantt-dependencies";
 // local imports
 import { DEFAULT_BLOCK_WIDTH, GANTT_SELECT_GROUP, HEADER_HEIGHT } from "../constants";
 import { getItemPositionWidth } from "../views";
@@ -224,6 +226,7 @@ export const GanttChartMainContent = observer(function GanttChartMainContent(pro
                       showAllBlocks={showAllBlocks}
                       updateBlockDates={updateBlockDates}
                     />
+                    <PlusGanttDependencies blockIds={blockIds} showAllBlocks={showAllBlocks} />
                   </div>
                 )}
               </div>

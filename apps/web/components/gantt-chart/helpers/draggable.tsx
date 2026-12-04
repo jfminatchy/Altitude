@@ -11,6 +11,8 @@ import { observer } from "mobx-react";
 import type { IGanttBlock } from "@plane/types";
 // helpers
 import { cn } from "@plane/utils";
+// plane-plus : tirer une dépendance d'une barre à l'autre (lot 5, voir PATCHES.md)
+import { PlusGanttDependencyHandle } from "@/plus/bulk/gantt-dependency-handle";
 // components
 import { LeftResizable } from "./blockResizables/left-resizable";
 import { RightResizable } from "./blockResizables/right-resizable";
@@ -35,6 +37,7 @@ export const ChartDraggable = observer(function ChartDraggable(props: Props) {
     enableBlockLeftResize,
     enableBlockRightResize,
     enableBlockMove,
+    enableDependency,
     isMoving,
   } = props;
 
@@ -61,6 +64,10 @@ export const ChartDraggable = observer(function ChartDraggable(props: Props) {
         handleBlockDrag={handleBlockDrag}
         isMoving={isMoving}
         position={block.position}
+      />
+      <PlusGanttDependencyHandle
+        blockId={block.id}
+        enabled={(typeof enableDependency === "function" ? enableDependency(block.id) : enableDependency) && !isMoving}
       />
     </div>
   );
