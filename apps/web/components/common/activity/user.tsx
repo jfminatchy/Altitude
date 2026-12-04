@@ -29,7 +29,10 @@ export const User = observer(function User(props: TUser) {
   return (
     <>
       {customUserName || actorDetail?.display_name?.includes("-intake") ? (
-        <span className="font-medium text-primary">{customUserName || "Plane"}</span>
+        <span className="font-medium text-primary">
+          {/* plane-plus : acteur système nommé Altitude */}
+          {customUserName || "Altitude"}
+        </span>
       ) : (
         <Link
           href={`/${workspaceDetail?.slug}/profile/${actorDetail?.id}`}

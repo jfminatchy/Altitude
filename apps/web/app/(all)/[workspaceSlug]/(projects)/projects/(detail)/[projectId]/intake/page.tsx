@@ -67,7 +67,7 @@ function ProjectInboxPage({ params }: Route.ComponentProps) {
         workspace: currentProjectDetails?.name,
       })
     : t("inbox_issue.page_label", {
-        workspace: "Plane",
+        workspace: "Altitude", // plane-plus : marque Altitude
       });
 
   const currentNavigationTab = navigationTab

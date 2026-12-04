@@ -27,7 +27,8 @@ const Titles: TAuthHeaderDetails = {
   },
   [EAuthModes.SIGN_UP]: {
     header: "View, comment, and do more",
-    subHeader: "Sign up or log in to work with Plane work items and Pages.",
+    // plane-plus : marque Altitude
+    subHeader: "Sign up or log in to work with Altitude work items and Pages.",
   },
 };
 

@@ -1,7 +1,7 @@
 {
-  "name": "Plane God Mode",
-  "short_name": "Plane God Mode",
-  "description": "Plane helps you plan your issues, cycles, and product modules.",
+  "name": "Altitude God Mode",
+  "short_name": "Altitude God Mode",
+  "description": "Open-source, self-hosted project management.",
   "start_url": ".",
   "display": "standalone",
   "background_color": "#f9fafb",

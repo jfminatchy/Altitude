@@ -141,8 +141,9 @@ export function InstanceSetupForm() {
       <div className="mt-10 flex w-full flex-grow flex-col items-center justify-center py-6">
         <div className="relative flex w-full max-w-[22.5rem] flex-col gap-6">
           <FormHeader
-            heading="Setup your Plane Instance"
-            subHeading="Post setup you will be able to manage this Plane instance."
+            // plane-plus : marque Altitude
+            heading="Setup your Altitude Instance"
+            subHeading="Post setup you will be able to manage this Altitude instance."
           />
           {errorData.type &&
             errorData?.message &&

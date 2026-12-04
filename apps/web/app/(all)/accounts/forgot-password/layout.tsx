@@ -11,4 +11,5 @@ export default function ForgotPasswordLayout() {
   return <Outlet />;
 }
 
-export const meta: Route.MetaFunction = () => [{ title: "Forgot Password - Plane" }];
+// plane-plus : titre d'onglet d'Altitude
+export const meta: Route.MetaFunction = () => [{ title: "Forgot Password - Altitude" }];

@@ -4,19 +4,13 @@
  * See the LICENSE file for details.
  */
 
-import { useTheme } from "next-themes";
-// assets
-import LogoSpinnerDark from "@/app/assets/images/logo-spinner-dark.gif?url";
-import LogoSpinnerLight from "@/app/assets/images/logo-spinner-light.gif?url";
+// plane-plus : chargeur animé d'Altitude à la place du GIF de Plane (thèmes clair et sombre, mouvement réduit respecté).
+import { AltitudeLoader } from "@plane/blocks/icons";
 
 export function LogoSpinner() {
-  const { resolvedTheme } = useTheme();
-
-  const logoSrc = resolvedTheme === "dark" ? LogoSpinnerLight : LogoSpinnerDark;
-
   return (
     <div className="flex items-center justify-center">
-      <img src={logoSrc} alt="logo" className="h-6 w-auto sm:h-11" />
+      <AltitudeLoader className="h-8 w-auto sm:h-12" />
     </div>
   );
 }
