@@ -30,6 +30,8 @@ import {
 import { PlusSidebarTimeItem } from "@/plus/worklogs/sidebar-item";
 // plane-plus : entrée « Clients » (lot 9, voir PATCHES.md)
 import { PlusSidebarCustomersItem } from "@/plus/customers/sidebar-item";
+// plane-plus : lot 10, équipes, initiatives, tableaux de bord et versions
+import { PlusSidebarPortfolioItems } from "@/plus/portfolio/sidebar-items";
 import { SidebarItemBase } from "./sidebar-item";
 
 export const SidebarMenuItems = observer(function SidebarMenuItems() {
@@ -118,6 +120,7 @@ export const SidebarMenuItems = observer(function SidebarMenuItems() {
           ))}
           <PlusSidebarTimeItem />
           <PlusSidebarCustomersItem />
+          <PlusSidebarPortfolioItems />
           {sortedNavigationItems.map((item, _index) => (
             // oxlint-disable-next-line react/no-array-index-key
             <SidebarItemBase key={`dynamic_${_index}`} item={item} />
