@@ -5,8 +5,9 @@ from rest_framework import status
 from rest_framework.response import Response
 
 from plane.app.permissions import ROLE, allow_permission
-from plane.app.views.base import BaseAPIView
 from plane.db.models import Cycle, Project, ProjectMember
+
+from plane_plus.core.api import PlusAPIView
 
 from . import services
 from .models import CycleAutomationSettings, CycleDailySnapshot
@@ -33,7 +34,7 @@ def _error(message, code=status.HTTP_400_BAD_REQUEST):
     return Response({"error": message}, status=code)
 
 
-class WorkspaceActiveCyclesEndpoint(BaseAPIView):
+class WorkspaceActiveCyclesEndpoint(PlusAPIView):
     """1.1 : cycles en cours de tous les projets dont l'utilisateur est membre."""
 
     @allow_permission([ROLE.ADMIN, ROLE.MEMBER], level="WORKSPACE")
@@ -51,7 +52,7 @@ class WorkspaceActiveCyclesEndpoint(BaseAPIView):
         return Response(list(cycles), status=status.HTTP_200_OK)
 
 
-class CycleAutomationSettingsEndpoint(BaseAPIView):
+class CycleAutomationSettingsEndpoint(PlusAPIView):
     """1.3 et 1.4 : réglages d'automatisation des cycles d'un projet."""
 
     @allow_permission([ROLE.ADMIN, ROLE.MEMBER])
@@ -84,7 +85,7 @@ class CycleAutomationSettingsEndpoint(BaseAPIView):
         return Response(data, status=status.HTTP_200_OK)
 
 
-class CycleStartEndpoint(BaseAPIView):
+class CycleStartEndpoint(PlusAPIView):
     """1.2 : démarrer maintenant un cycle à venir."""
 
     @allow_permission([ROLE.ADMIN, ROLE.MEMBER])
@@ -99,7 +100,7 @@ class CycleStartEndpoint(BaseAPIView):
         return Response(_cycle_dates(cycle), status=status.HTTP_200_OK)
 
 
-class CycleStopEndpoint(BaseAPIView):
+class CycleStopEndpoint(PlusAPIView):
     """1.2 : arrêter maintenant un cycle en cours, avec report éventuel des tâches non terminées."""
 
     @allow_permission([ROLE.ADMIN, ROLE.MEMBER])
@@ -122,7 +123,7 @@ class CycleStopEndpoint(BaseAPIView):
         return Response(data, status=status.HTTP_200_OK)
 
 
-class CycleDailyProgressEndpoint(BaseAPIView):
+class CycleDailyProgressEndpoint(PlusAPIView):
     """1.5 : relevés quotidiens par groupe d'état, plus l'état du moment pour un cycle en cours."""
 
     # Mêmes rôles que le détail d'un cycle dans Plane : les invités ne voient pas les comptes globaux.

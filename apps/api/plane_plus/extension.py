@@ -48,8 +48,18 @@ def extra_urlpatterns(app_names=None):
     from django.urls import include, path
 
     names = settings.PLANE_EXTRA_APPS if app_names is None else app_names
-    return [
+    patterns = [
         path(url_prefix(name), include(f"{name}.urls"))
         for name in names
         if importlib.util.find_spec(f"{name}.urls") is not None
     ]
+    # Routes compatibles avec l'API de la version payante de Plane (chemins du SDK plane-sdk,
+    # ex. api/v2/workspaces/<slug>/projects/<id>/work-item-templates/) : le SDK et le serveur MCP
+    # officiels fonctionnent alors sans modification. Montées à la racine, avant les routes de Plane ;
+    # une application n'y déclare que des chemins que Plane open source ne sert pas.
+    patterns += [
+        path("", include(f"{name}.public_urls"))
+        for name in names
+        if importlib.util.find_spec(f"{name}.public_urls") is not None
+    ]
+    return patterns

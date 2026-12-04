@@ -38,7 +38,9 @@ STATES = [
 
 def _project(workspace, user, name, identifier):
     project, _ = Project.objects.get_or_create(
-        workspace=workspace, identifier=identifier, defaults={"name": name, "created_by": user, "timezone": "America/Guadeloupe"}
+        workspace=workspace,
+        identifier=identifier,
+        defaults={"name": name, "created_by": user, "timezone": "America/Guadeloupe"},
     )
     project.cycle_view = True
     project.module_view = True
@@ -47,7 +49,10 @@ def _project(workspace, user, name, identifier):
     states = {}
     for i, (label, group) in enumerate(STATES):
         states[group], _ = State.objects.get_or_create(
-            project=project, workspace=workspace, group=group, defaults={"name": label, "default": i == 1, "sequence": i * 1000}
+            project=project,
+            workspace=workspace,
+            group=group,
+            defaults={"name": label, "default": i == 1, "sequence": i * 1000},
         )
     return project, states
 
@@ -78,7 +83,8 @@ def run():
     instance.save()
 
     user, created = User.objects.get_or_create(
-        email=EMAIL, defaults={"username": "demo", "first_name": "Démo", "last_name": "Plane-plus", "display_name": "demo"}
+        email=EMAIL,
+        defaults={"username": "demo", "first_name": "Démo", "last_name": "Plane-plus", "display_name": "demo"},
     )
     if created:
         user.set_password(PASSWORD)
@@ -98,7 +104,9 @@ def run():
     app, s1 = _project(workspace, user, "Application mobile", "APP")
     site, s2 = _project(workspace, user, "Site vitrine", "WEB")
 
-    _cycle(app, user, "Sprint 11", -19, -6, [("Écran de connexion", "completed"), ("Notifications push", "started")], s1)
+    _cycle(
+        app, user, "Sprint 11", -19, -6, [("Écran de connexion", "completed"), ("Notifications push", "started")], s1
+    )
     _cycle(
         app,
         user,

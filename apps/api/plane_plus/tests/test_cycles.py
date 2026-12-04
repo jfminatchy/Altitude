@@ -337,3 +337,28 @@ class TestApi:
         foreign = Cycle.objects.create(name="X", project=other, workspace=workspace, owned_by=create_user)
         response = session_client.post(url(workspace, project, f"cycles/{foreign.id}/start/"))
         assert response.status_code == 404
+
+
+@pytest.mark.contract
+class TestApiParCleApi:
+    """Les mêmes routes servent l'API publique et le MCP, avec la clé d'API de Plane (X-API-Key)."""
+
+    def test_cle_api_acceptee(self, api_key_client, workspace, project, make_cycle):
+        make_cycle(-1, 5, name="En cours")
+        response = api_key_client.get(f"/api/plus/cycles/workspaces/{workspace.slug}/active-cycles/")
+        assert response.status_code == 200
+        assert [c["name"] for c in response.json()] == ["En cours"]
+
+    def test_cle_api_ecriture(self, api_key_client, workspace, project, make_cycle):
+        cycle = make_cycle(2, 9)
+        response = api_key_client.post(url(workspace, project, f"cycles/{cycle.id}/start/"))
+        assert response.status_code == 200
+
+    def test_sans_authentification_refuse(self, api_client, workspace, project):
+        response = api_client.get(url(workspace, project, "settings/"))
+        assert response.status_code in (401, 403)
+
+    def test_cle_invalide_refusee(self, api_client, workspace, project):
+        api_client.credentials(HTTP_X_API_KEY="plane_api_cle_inexistante")
+        response = api_client.get(url(workspace, project, "settings/"))
+        assert response.status_code in (401, 403)
