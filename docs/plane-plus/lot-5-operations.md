@@ -140,10 +140,10 @@ Scénario de captures : `docs/plane-plus/scenarios/lot-5.py` (8 captures : séle
 ## Vérifications faites
 
 - Tests `plane_plus` : voir le bloc de fin ; dont 37 tests `test_bulk.py` : chaque propriété (état, priorité, libellés et responsables en ajout / retrait / remplacement, cycle ajouté / déplacé / retiré, modules, dates, parente, estimation), activité de Plane réellement écrite pour chaque tâche (tâche de fond exécutée), refus métier, tout ou rien, archivage, suppression (règle de l'auteur), droits (admin, membre, invité, non-membre, autre espace), clé d'API, route du front de Plane, dépendances (enregistrement, conflits de dates, boucles, doublons), requêtes exactes du SDK v1 et v2 validées par ses modèles pydantic (recopiés), données de démonstration.
-- Suite complète de Plane avec les extensions activées.
+- Suite complète de Plane avec les extensions activées (core, cycles, worklogs, exports, wiki, bulk) : 2015 passés, aucune erreur.
 - Essai réel du SDK et des outils MCP contre un serveur d'essai (voir « MCP »).
 - **Essai de l'interface** sur une instance isolée (conteneur de test du lot 5 : `runserver` + worker Celery, `seed_demo` ; front Vite sur le port 3015) : le scénario `scenarios/lot-5.py` passe en entier (8 captures) ; à la main au navigateur : archivage de deux tâches dont une refusée (motif affiché, l'autre archivée et sortie de la sélection), tâche parente posée sur deux tâches (activité « parent » écrite), suppression d'une tâche (activité « deleted »).
-- Front : types (aucune erreur dans les fichiers du lot), oxlint, oxfmt.
+- Front : types (`check:types` sur la branche rebasée sur `plus`), oxlint, oxfmt.
 
 ## Limites connues
 
