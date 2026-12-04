@@ -8,6 +8,7 @@
  */
 
 import type { ReactNode } from "react";
+import type { TPlusDatabaseAttributes } from "./database-config";
 import type { TPlusDrawioAttributes } from "./drawio-config";
 
 export type TPlusNodeViewProps<TAttributes> = {
@@ -29,6 +30,7 @@ export type TPlusWorkItemAttributes = {
 export type TPlusEditorRenderers = {
   workItem?: (props: TPlusNodeViewProps<TPlusWorkItemAttributes>) => ReactNode;
   drawio?: (props: TPlusNodeViewProps<TPlusDrawioAttributes>) => ReactNode;
+  database?: (props: TPlusNodeViewProps<TPlusDatabaseAttributes>) => ReactNode;
 };
 
 let renderers: TPlusEditorRenderers = {};
@@ -38,3 +40,13 @@ export const registerPlusEditorRenderers = (value: TPlusEditorRenderers) => {
 };
 
 export const getPlusEditorRenderers = (): TPlusEditorRenderers => renderers;
+
+// Lot 12 : blocs « base de données » insérés par la commande « / » dans CET onglet. Seul ce bloc crée
+// sa base à l'affichage ; les autres personnes qui éditent la page voient le bloc vide sans rien créer.
+const freshDatabaseBlocks = new Set<string>();
+
+export const markFreshPlusDatabaseBlock = (blockId: string) => freshDatabaseBlocks.add(blockId);
+
+/** Vrai une seule fois pour un bloc inséré par la commande « / » dans cet onglet. */
+export const takeFreshPlusDatabaseBlock = (blockId: string | null | undefined): boolean =>
+  !!blockId && freshDatabaseBlocks.delete(blockId);
