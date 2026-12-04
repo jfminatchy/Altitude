@@ -682,3 +682,28 @@ class TestSdkV2:
     def test_invite_refuse(self, workspace, project, issue, add_member):
         guest = add_member(5, workspace_role=5)
         assert client_for(guest).get(v2(workspace, project, "worklogs/summary/")).status_code == 403
+
+
+@pytest.mark.unit
+def test_donnees_de_demonstration(workspace, project, other_project, admin):
+    from plane_plus.worklogs.demo import run
+
+    ids = run(admin, workspace, [project, other_project])
+    count = WorkLog.objects.count()
+    assert run(admin, workspace, [project, other_project]) == ids  # idempotent
+    assert WorkLog.objects.count() == count > 0
+    statuses = {str(s.id): s.status for s in TimesheetSubmission.objects.filter(user_id=ids["worklogs_colleague_id"])}
+    assert statuses[ids["worklogs_pending_submission_id"]] == "submitted"
+    assert statuses[ids["worklogs_approved_submission_id"]] == "approved"
+    assert statuses[ids["worklogs_rejected_submission_id"]] == "rejected"
+
+
+@pytest.mark.unit
+def test_identifiants_mal_formes_refuses_sans_erreur_500(session_client, workspace, project, issue):
+    url = plus(workspace, f"projects/{project.id}/issues/{issue.id}/worklogs/")
+    bad = session_client.post(url, {"duration": 30, "logged_by": "pas-un-id"}, format="json")
+    assert bad.status_code == 400 and "logged_by" in bad.data["error"]
+    assert session_client.get(plus(workspace, "timesheet/?user=pas-un-id")).status_code == 400
+    assert session_client.get(plus(workspace, "approvals/?project_id=x")).status_code == 400
+    response = session_client.post(plus(workspace, "timesheet/submit/"), {"project_id": "x"}, format="json")
+    assert response.status_code == 400 and "project_id" in response.data["error"]

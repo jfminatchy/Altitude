@@ -3,6 +3,7 @@
 
 from collections import OrderedDict
 from datetime import date, datetime, timedelta
+from uuid import UUID
 
 import pytz
 from django.db import transaction
@@ -48,6 +49,16 @@ def parse_date(value, field="date") -> date | None:
         return date.fromisoformat(str(value)[:10])
     except ValueError as exc:
         raise WorklogError(f"Date invalide pour « {field} » : attendu AAAA-MM-JJ.") from exc
+
+
+def parse_uuid(value, field):
+    """Identifiant facultatif reçu de l'extérieur : None s'il est vide, refus lisible s'il est mal formé."""
+    if value in (None, ""):
+        return None
+    try:
+        return UUID(str(value))
+    except ValueError as exc:
+        raise WorklogError(f"Identifiant invalide pour « {field} ».") from exc
 
 
 def fr_date(day: date) -> str:
@@ -185,8 +196,8 @@ def create_worklog(issue, actor, duration, description="", day=None, logged_by_i
     if issue.deleted_at is not None or issue.archived_at is not None:
         raise WorklogError("Impossible de saisir du temps sur une tâche archivée ou supprimée.")
     minutes = _clean_duration(duration)
-    target_id = logged_by_id or actor.id
-    if str(target_id) != str(actor.id):
+    target_id = parse_uuid(logged_by_id, "logged_by") or actor.id
+    if target_id != actor.id:
         if not is_project_admin(actor.id, project):
             raise WorklogForbidden("Seul un administrateur du projet peut saisir du temps pour une autre personne.")
         if project.id not in member_project_ids(target_id, project.workspace_id):
@@ -441,6 +452,7 @@ def _record(sub, action, actor, reason=""):
 
 def submit_week(workspace, user, day: date, project_id=None) -> list[TimesheetSubmission]:
     start = week_start(day)
+    project_id = parse_uuid(project_id, "project_id")
     if start > week_start(timezone.now().date() + DAY):
         raise WorklogError("Impossible de soumettre une semaine à venir.")
     logs = WorkLog.objects.filter(
@@ -479,6 +491,7 @@ def submit_week(workspace, user, day: date, project_id=None) -> list[TimesheetSu
 
 def withdraw_week(workspace, user, day: date, project_id=None) -> list[TimesheetSubmission]:
     start = week_start(day)
+    project_id = parse_uuid(project_id, "project_id")
     subs = TimesheetSubmission.objects.filter(
         workspace=workspace, user=user, week_start=start, status=TimesheetSubmission.STATUS_SUBMITTED
     )
@@ -550,6 +563,8 @@ def approvals(workspace, viewer, status=None, project_id=None, user_id=None, day
         subs = subs.exclude(status=TimesheetSubmission.STATUS_DRAFT)
     else:
         subs = subs.filter(status=status or TimesheetSubmission.STATUS_SUBMITTED)
+    project_id = parse_uuid(project_id, "project_id")
+    user_id = parse_uuid(user_id, "user")
     if project_id:
         subs = subs.filter(project_id=project_id)
     if user_id:

@@ -28,6 +28,8 @@ import { useProjectEstimates } from "@/hooks/store/estimates";
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
 import { useMember } from "@/hooks/store/use-member";
 import { useProject } from "@/hooks/store/use-project";
+// plane-plus : temps passé sur la tâche (lot 3, voir PATCHES.md)
+import { PlusIssueWorklogs } from "@/plus/worklogs/issue-worklogs";
 // local imports
 import { IssueCycleSelect } from "./cycle-select";
 import { IssueLabel } from "./label";
@@ -142,6 +144,8 @@ export const IssueDetailSidebarSections = observer(function IssueDetailSidebarSe
               />
             </SidebarPropertyListItem>
           )}
+
+          <PlusIssueWorklogs workspaceSlug={workspaceSlug} projectId={projectId} issueId={issueId} />
         </IssueDetailSidebarGroup>
 
         {hasProjectStructureProperties && (

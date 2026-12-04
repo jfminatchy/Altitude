@@ -132,12 +132,12 @@ class TimesheetEndpoint(PlusAPIView):
     def get(self, request, slug):
         workspace = Workspace.objects.get(slug=slug)
         user = request.user
-        user_id = request.query_params.get("user")
-        if user_id and str(user_id) != str(request.user.id):
-            user = User.objects.filter(id=user_id).first()
-            if user is None:
-                return _error("Personne introuvable.", status.HTTP_404_NOT_FOUND)
         try:
+            user_id = services.parse_uuid(request.query_params.get("user"), "user")
+            if user_id and user_id != request.user.id:
+                user = User.objects.filter(id=user_id).first()
+                if user is None:
+                    return _error("Personne introuvable.", status.HTTP_404_NOT_FOUND)
             return Response(services.user_timesheet(workspace, request.user, user, _week(request)))
         except services.WorklogError as exc:
             return _refusal(exc)
@@ -197,17 +197,16 @@ class ApprovalsEndpoint(PlusAPIView):
         if wanted not in STATUS_FILTERS:
             return _error(f"Statut inconnu : « {wanted} ».")
         try:
-            day = services.parse_date(request.query_params.get("week"), "week")
+            subs = services.approvals(
+                workspace,
+                request.user,
+                status=wanted,
+                project_id=request.query_params.get("project_id"),
+                user_id=request.query_params.get("user"),
+                day=services.parse_date(request.query_params.get("week"), "week"),
+            )[:200]
         except services.WorklogError as exc:
             return _refusal(exc)
-        subs = services.approvals(
-            workspace,
-            request.user,
-            status=wanted,
-            project_id=request.query_params.get("project_id"),
-            user_id=request.query_params.get("user"),
-            day=day,
-        )[:200]
         return Response([services.submission_data(s, with_history=True) for s in subs])
 
 
