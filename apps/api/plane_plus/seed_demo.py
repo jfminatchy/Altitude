@@ -7,6 +7,7 @@
 Compte : demo@plane-plus.local / DemoPlanePlus2026!  — espace « demo ».
 """
 
+import os
 from datetime import timedelta
 
 from django.utils import timezone
@@ -98,6 +99,7 @@ def run():
     profile.is_onboarded = True
     profile.is_tour_completed = True
     profile.last_workspace_id = workspace.id
+    profile.language = "fr"  # interface en français, comme le guide
     profile.onboarding_step = {k: True for k in (profile.onboarding_step or {})} or profile.onboarding_step
     profile.save()
 
@@ -147,4 +149,40 @@ def run():
                 "backlog": backlog,
             },
         )
-    print(f"OK : {EMAIL} / {PASSWORD} — espace « demo »")
+    # Automatisations des cycles activées sur le Site vitrine (écran de réglages du guide).
+    from plane_plus.cycles.models import CycleAutomationSettings
+
+    CycleAutomationSettings.objects.update_or_create(
+        project=site,
+        defaults={"auto_transfer": True, "auto_transfer_since": timezone.now(), "auto_schedule": True, "owner": user},
+    )
+
+    ids = {
+        "plane_plus.cycles": {
+            "project_app": str(app.id),
+            "project_site": str(site.id),
+            **{
+                f"cycle_{c.name.lower().replace(' ', '_')}": str(c.id)
+                for c in Cycle.objects.filter(project__in=[app, site])
+            },
+        }
+    }
+
+    # Données de chaque lot : plane_plus/<nom>/demo.py:run(user, workspace, projects) -> identifiants.
+    import importlib
+    import importlib.util
+    import json
+
+    from django.conf import settings
+
+    for name in settings.PLANE_EXTRA_APPS:
+        if importlib.util.find_spec(f"{name}.demo") is None:
+            continue
+        ids[name] = importlib.import_module(f"{name}.demo").run(user, workspace, [app, site]) or {}
+        print(f"  démo {name} : {len(ids[name])} identifiant(s)")
+
+    # Lu par les scénarios de captures (docs/plane-plus/scenarios/lot-N.py) : un fichier par application.
+    out = os.environ.get("PLANE_PLUS_DEMO_IDS", "/tmp/plane_plus_demo_ids.json")
+    with open(out, "w", encoding="utf-8") as f:
+        json.dump(ids, f, ensure_ascii=False, indent=2, default=str)
+    print(f"OK : {EMAIL} / {PASSWORD} — espace « demo » — identifiants dans {out}")

@@ -1,0 +1,5 @@
+# plane-plus : Redis de la pile locale sur le port 6380 de l'hôte (le 6379 peut être pris par une autre pile).
+services:
+  plane-redis:
+    ports: !override
+      - "6380:6379"
