@@ -6,6 +6,7 @@
 
 import { useState } from "react";
 import { observer } from "mobx-react";
+import { useParams } from "next/navigation";
 import useSWR from "swr";
 import { ShowOutline } from "@makeplane/propel/icons";
 // plane imports
@@ -19,6 +20,8 @@ import type { TPageVersion } from "@plane/types";
 import { renderFormattedDate, renderFormattedTime } from "@plane/utils";
 // helpers
 import type { EPageStoreType } from "@/hooks/store";
+// plane-plus : comparaison avec la version actuelle, restauration par le serveur temps réel (lot 7)
+import { PlusVersionDiff, plusRestorePageVersion } from "@/plus/editor/version-compare";
 // local imports
 import type { TVersionEditorProps } from "./editor";
 
@@ -39,13 +42,16 @@ export const PageVersionsMainContent = observer(function PageVersionsMainContent
     editorComponent,
     fetchVersionDetails,
     handleClose,
-    handleRestore,
+    handleRestore: _handleRestore,
     pageId,
     restoreEnabled,
     storeType,
   } = props;
   // states
   const [isRestoring, setIsRestoring] = useState(false);
+  // plane-plus : afficher les différences avec le contenu actuel
+  const [isComparing, setIsComparing] = useState(false);
+  const { workspaceSlug } = useParams();
   // translation
   const { t } = useTranslation();
   const [isRetrying, setIsRetrying] = useState(false);
@@ -62,7 +68,8 @@ export const PageVersionsMainContent = observer(function PageVersionsMainContent
   const handleRestoreVersion = async () => {
     if (!restoreEnabled) return;
     setIsRestoring(true);
-    await handleRestore(versionDetails?.description_html ?? "<p></p>")
+    // plane-plus : restauration par le serveur (le contenu d'avant reste dans l'historique)
+    await plusRestorePageVersion(workspaceSlug?.toString() ?? "", pageId, activeVersion ?? "")
       .then(() => {
         setToast({
           type: "success",
@@ -120,6 +127,14 @@ export const PageVersionsMainContent = observer(function PageVersionsMainContent
                 label={t("page_navigation_pane.tabs.version_history.view_only")}
               />
             </div>
+            {/* plane-plus : comparaison avec la version actuelle */}
+            <Button
+              variant={isComparing ? "primary" : "secondary"}
+              size="sm"
+              stretch="auto"
+              label={t("page_navigation_pane.tabs.info.version_history.highlight_changes")}
+              onClick={() => setIsComparing(!isComparing)}
+            />
             {restoreEnabled && (
               <Button
                 variant="primary"
@@ -134,7 +149,11 @@ export const PageVersionsMainContent = observer(function PageVersionsMainContent
             )}
           </div>
           <div className="vertical-scrollbar scrollbar-sm h-full overflow-y-scroll pt-8">
-            <VersionEditor activeVersion={activeVersion} storeType={storeType} versionDetails={versionDetails} />
+            {isComparing && activeVersion ? (
+              <PlusVersionDiff pageId={pageId} versionId={activeVersion} />
+            ) : (
+              <VersionEditor activeVersion={activeVersion} storeType={storeType} versionDetails={versionDetails} />
+            )}
           </div>
         </>
       )}

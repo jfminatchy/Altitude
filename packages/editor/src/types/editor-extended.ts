@@ -10,7 +10,8 @@ export type IEditorPropsExtended = unknown;
 
 export type ICollaborativeDocumentEditorPropsExtended = unknown;
 
-export type TExtendedEditorCommands = never;
+// plane-plus : commande « / » du diagramme Draw.io (lot 7)
+export type TExtendedEditorCommands = "plus-drawio";
 
 export type TExtendedCommandExtraProps = unknown;
 

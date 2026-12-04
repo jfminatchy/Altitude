@@ -26,6 +26,8 @@ import { PagesVersionEditor } from "../version/editor";
 import { PageEditorBody } from "./editor-body";
 import type { TEditorBodyConfig, TEditorBodyHandlers } from "./editor-body";
 import { PageEditorToolbarRoot } from "./toolbar";
+// plane-plus : blocs « tâche » et « diagramme Draw.io » de l'éditeur (lot 7)
+import "@/plus/editor/register";
 
 export type TPageRootHandlers = {
   create: (payload: Partial<TPage>) => Promise<Partial<TPage> | undefined>;

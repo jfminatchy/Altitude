@@ -23,6 +23,7 @@ import { EPageStoreType, usePage, usePageStore } from "@/hooks/store";
 import { useEditorAsset } from "@/hooks/store/use-editor-asset";
 import { useWorkspace } from "@/hooks/store/use-workspace";
 import { WorkspaceService } from "@/services/workspace.service";
+import { plusRestorePageVersion } from "@/plus/editor/version-compare";
 import type { TPlusWikiPageInstance } from "./page";
 import { plusWikiService } from "./service";
 
@@ -64,9 +65,8 @@ export const PlusWikiPageDetail = observer(function PlusWikiPageDetail() {
       fetchEntity,
       fetchVersionDetails: async (versionPageId, versionId) =>
         await plusWikiService.fetchVersion(workspaceSlug, versionPageId, versionId),
-      restoreVersion: async () => {
-        throw new Error("La restauration d'une version arrivera avec l'historique des versions (lot 7).");
-      },
+      restoreVersion: async (versionPageId, versionId) =>
+        await plusRestorePageVersion(workspaceSlug, versionPageId, versionId),
       getRedirectionLink: (targetId) => (targetId ? `/${workspaceSlug}/wiki/${targetId}` : `/${workspaceSlug}/wiki`),
       updateDescription: updateDescription ?? (async () => {}),
     }),

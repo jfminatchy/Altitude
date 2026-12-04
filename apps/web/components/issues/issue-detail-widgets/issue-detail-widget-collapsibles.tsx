@@ -16,6 +16,8 @@ import { AttachmentsCollapsible } from "./attachments";
 import { LinksCollapsible } from "./links";
 import { RelationsCollapsible } from "./relations";
 import { SubIssuesCollapsible } from "./sub-issues";
+// plane-plus : pages qui citent la tâche (lot 7)
+import { PlusWorkItemPages } from "@/plus/editor/work-item-pages";
 
 type Props = {
   workspaceSlug: string;
@@ -87,6 +89,8 @@ export const IssueDetailWidgetCollapsibles = observer(function IssueDetailWidget
           issueServiceType={issueServiceType}
         />
       )}
+      {/* plane-plus : pages qui citent la tâche (lot 7) */}
+      <PlusWorkItemPages workspaceSlug={workspaceSlug} issueId={issueId} />
     </div>
   );
 });

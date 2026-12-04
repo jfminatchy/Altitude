@@ -551,3 +551,18 @@ class TestDiagrammes:
         )
         assert response.status_code == 201
         assert api_key_client.get(editor(workspace, f"pages/{page.id}/versions/")).status_code == 200
+
+
+@pytest.mark.unit
+def test_donnees_de_demonstration(workspace, project, create_user):
+    from plane_plus.editor import demo
+
+    ids = demo.run(create_user, workspace, [project])
+    again = demo.run(create_user, workspace, [project])
+    assert ids == again
+    plan = Page.objects.get(pk=ids["page_plan"])
+    assert PageWorkItemLink.objects.filter(page=plan, source=EMBED).count() == 3
+    assert PageVersion.objects.filter(page=plan).count() == 4
+    assert ids["diagram_id"] and ids["diagram_id"] in Page.objects.get(pk=ids["page_architecture"]).description_html
+    compare = services.compare(plan, PageVersion.objects.get(pk=ids["version_oldest"]))
+    assert compare["stats"]["added"] >= 3
