@@ -615,3 +615,12 @@ class TestDemo:
         assert first["page_old"] in [o["id"] for o in stats["orphans"]]
         page_stats = services.page_stats(create_user, workspace, Page.objects.get(pk=first["page_backup"]), {})
         assert page_stats["modifications"] == 5 and len(page_stats["contributors"]) == 2
+
+
+@pytest.mark.unit
+def test_pdf_pas_d_espace_avant_la_ponctuation_apres_du_gras():
+    from plane_plus.pagesearch.pdf import _merge, _words, _wrap
+
+    words = _words([("sauvegardés ", False), ("chaque nuit", True), (". Une", False)])
+    line = _merge(_wrap(words, 10.5, 500)[0])
+    assert line == [("sauvegardés ", "F1"), ("chaque nuit", "F2"), (". Une", "F1")]

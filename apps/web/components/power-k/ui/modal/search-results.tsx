@@ -50,6 +50,12 @@ export const PowerKModalSearchResults = observer(function PowerKModalSearchResul
                 value = `${value}-${item.sequence_id}`;
               }
 
+              // plane-plus : page trouvée par son contenu ou sans accents (lot 8) : le filtre de la
+              // palette garde les éléments dont la valeur contient la recherche, le serveur a déjà filtré.
+              if ("plus_search" in item) {
+                value = `${value}-${String(item.plus_search)}`;
+              }
+
               return (
                 <PowerKModalCommandItem
                   key={item.id}

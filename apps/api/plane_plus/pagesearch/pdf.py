@@ -92,6 +92,10 @@ class _Layout:
         self.y -= height
 
 
+# Un mot qui commence par GLUE suit le précédent sans espace (« **2 h**. » : le point suit le gras).
+GLUE = "\x00"
+
+
 def _wrap(words: list[tuple[str, str]], size: float, width: float) -> list[list[tuple[str, str]]]:
     """Coupe une suite de mots [(mot, police)] en lignes ; un mot trop long est coupé."""
     lines, current, current_w = [], [], 0.0
@@ -115,8 +119,11 @@ def _wrap(words: list[tuple[str, str]], size: float, width: float) -> list[list[
             w = text_width(word, font, size)
         if not word:
             continue
-        extra = w + (space if current else 0)
-        if current and current_w + extra > width:
+        glued = word.startswith(GLUE)
+        if glued:
+            w = text_width(word[1:], font, size)
+        extra = w + (space if current and not glued else 0)
+        if current and not glued and current_w + extra > width:
             lines.append(current)
             current, current_w = [(word, font)], w
         else:
@@ -128,13 +135,20 @@ def _wrap(words: list[tuple[str, str]], size: float, width: float) -> list[list[
 
 
 def _words(runs: list[tuple[str, bool]], italic=False) -> list[tuple[str, str]]:
-    words = []
+    words: list[tuple[str, str]] = []
+    ends_with_space = True
     for text, bold in runs:
         font = "F2" if bold else ("F4" if italic else "F1")
         for i, piece in enumerate(text.split("\n")):
             if i > 0:
                 words.append(("\n", font))
-            words.extend((w, font) for w in piece.split())
+                ends_with_space = True
+            parts = piece.split()
+            if parts and not ends_with_space and not piece[0].isspace() and words and words[-1][0] != "\n":
+                parts[0] = GLUE + parts[0]
+            words.extend((w, font) for w in parts)
+            if piece:
+                ends_with_space = piece[-1].isspace() or not parts
     return words
 
 
@@ -142,6 +156,13 @@ def _merge(line: list[tuple[str, str]]) -> list[tuple[str, str]]:
     """Regroupe les mots consécutifs de même police (avec leurs espaces)."""
     segments: list[tuple[str, str]] = []
     for word, font in line:
+        if word.startswith(GLUE):
+            word = word[1:]
+            if segments and segments[-1][1] == font:
+                segments[-1] = (segments[-1][0] + word, font)
+            else:
+                segments.append((word, font))
+            continue
         if segments and segments[-1][1] == font:
             segments[-1] = (segments[-1][0] + " " + word, font)
         elif segments:

@@ -3,8 +3,8 @@
  * plane-plus — 4.7 : la recherche de Plane (Ctrl+K, « Power K ») cherche aussi dans le contenu des
  * pages, et trouve les pages du wiki (la recherche de Plane ne lit que le titre des pages de projet).
  *
- * Branché dans components/power-k/ui/modal/search-menu.tsx (appel) et search-results-map.tsx
- * (affichage de l'extrait sous le nom de la page).
+ * Branché dans components/power-k/ui/modal/search-menu.tsx (appel), search-results-map.tsx
+ * (affichage de l'extrait sous le nom de la page) et search-results.tsx (filtre de la palette).
  */
 
 import type { IWorkspacePageSearchResult, IWorkspaceSearchResults } from "@plane/types";
@@ -13,7 +13,11 @@ import { PlusHighlight } from "./highlight";
 import type { TPlusHighlightPart } from "./service";
 import { plusPageSearchService } from "./service";
 
-type TPlusPowerKPage = IWorkspacePageSearchResult & { plus_headline_parts?: TPlusHighlightPart[] };
+type TPlusPowerKPage = IWorkspacePageSearchResult & {
+  plus_headline_parts?: TPlusHighlightPart[];
+  /** La recherche saisie : ajoutée à la valeur de l'élément pour le filtre de la palette (search-results.tsx). */
+  plus_search?: string;
+};
 
 type TSearchParams = Parameters<WorkspaceService["searchWorkspace"]>[1];
 
@@ -44,6 +48,7 @@ export const plusSearchWorkspace = async (
       project_ids: hit.project_ids,
       project__identifiers: hit.project__identifiers,
       plus_headline_parts: hit.headline_parts,
+      plus_search: params.search,
     })),
     ...(plane.results.page ?? []).filter((page) => !found.has(page.id)),
   ];
