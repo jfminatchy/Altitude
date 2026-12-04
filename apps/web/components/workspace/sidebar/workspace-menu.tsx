@@ -9,7 +9,13 @@ import { observer } from "mobx-react";
 import { useParams } from "next/navigation";
 import { Collapsible } from "@makeplane/propel/components/collapsible";
 // plane imports
-import { AnalyticsOutline, CyclesOutline, ProjectsOutline, ViewsOutline } from "@makeplane/propel/icons";
+import {
+  AnalyticsOutline,
+  BookClosedOutline,
+  CyclesOutline,
+  ProjectsOutline,
+  ViewsOutline,
+} from "@makeplane/propel/icons";
 import { useTranslation } from "@plane/i18n";
 import { EUserWorkspaceRoles } from "@plane/types";
 // hooks
@@ -42,6 +48,14 @@ export const SidebarWorkspaceMenu = observer(function SidebarWorkspaceMenu() {
       href: `/${workspaceSlug}/workspace-views/all-issues/`,
       access: [EUserWorkspaceRoles.ADMIN, EUserWorkspaceRoles.MEMBER, EUserWorkspaceRoles.GUEST],
       Icon: ViewsOutline,
+    },
+    // plane-plus : wiki de l'espace (lot 6, voir PATCHES.md)
+    {
+      key: "wiki",
+      labelTranslationKey: "Wiki",
+      href: `/${workspaceSlug}/wiki/`,
+      access: [EUserWorkspaceRoles.ADMIN, EUserWorkspaceRoles.MEMBER, EUserWorkspaceRoles.GUEST],
+      Icon: BookClosedOutline,
     },
     {
       key: "active-cycles",

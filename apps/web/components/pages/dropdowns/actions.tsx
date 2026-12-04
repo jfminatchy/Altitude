@@ -39,6 +39,8 @@ import type { EPageStoreType } from "@/hooks/store";
 import { usePageFlag } from "@/hooks/use-page-flag";
 // store types
 import type { TPageInstance } from "@/store/pages/base-page";
+// plane-plus : « Partager… » et « Ranger sous… » (lot 6, voir PATCHES.md)
+import { usePlusPageActions } from "@/plus/wiki/page-actions";
 
 export type TPageActions =
   | "full-screen"
@@ -69,7 +71,8 @@ export const PageActions = observer(function PageActions(props: Props) {
   const { t } = useTranslation();
   // states
   const [deletePageModal, setDeletePageModal] = useState(false);
-  const [movePageModal, setMovePageModal] = useState(false);
+  // plane-plus : variable inutilisée dans Plane, préfixée pour le lint du commit (lot 6)
+  const [_movePageModal, setMovePageModal] = useState(false);
   // params
   const { workspaceSlug } = useParams();
   // page flag
@@ -80,6 +83,7 @@ export const PageActions = observer(function PageActions(props: Props) {
   const { pageOperations } = usePageOperations({
     page,
   });
+  const plusActions = usePlusPageActions({ page, storeType });
   // derived values
   const {
     access,
@@ -184,12 +188,14 @@ export const PageActions = observer(function PageActions(props: Props) {
     ]
   );
   // arrange options
-  const arrangedOptions = useMemo<(TContextMenuItem & { key: TPageActions })[]>(
-    () =>
-      optionsOrder
+  const arrangedOptions = useMemo<TContextMenuItem[]>(
+    () => [
+      ...optionsOrder
         .map((key) => MENU_ITEMS.find((item) => item.key === key))
         .filter((item): item is TContextMenuItem & { key: TPageActions } => !!item),
-    [optionsOrder, MENU_ITEMS]
+      ...plusActions.items,
+    ],
+    [optionsOrder, MENU_ITEMS, plusActions.items]
   );
 
   return (
@@ -200,6 +206,7 @@ export const PageActions = observer(function PageActions(props: Props) {
         page={page}
         storeType={storeType}
       />
+      {plusActions.modals}
       {parentRef && <ContextMenu parentRef={parentRef} items={arrangedOptions} />}
       <Menu>
         <MenuTrigger

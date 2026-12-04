@@ -49,7 +49,7 @@ describe("onAuthenticate page authorization", () => {
     // APIService rejects with an AppError carrying the response status.
     getPageAccess.mockRejectedValue(new AppError("Page not found", { statusCode: 404 }));
     await expect(connect().result).rejects.toMatchObject({ code: "AUTH_PAGE_ACCESS_DENIED" });
-    expect(getPageAccess).toHaveBeenCalledWith("session=abc", "ws", PAGE_ID, "view");
+    expect(getPageAccess).toHaveBeenCalledWith("session=abc", "ws", PAGE_ID, "view", "project_page");
   });
 
   it("refuses a failed check under its own code, not as a denial", async () => {
@@ -62,7 +62,8 @@ describe("onAuthenticate page authorization", () => {
     await expect(connect().result).rejects.toMatchObject({ code: "AUTH_PAGE_ACCESS_UNKNOWN" });
   });
 
-  it.each(["server_agent", "ai_agent", "sync_agent", "workspace_page", "bogus", null])(
+  // plane-plus : "workspace_page" est accepté (pages du wiki, lot 6)
+  it.each(["server_agent", "ai_agent", "sync_agent", "bogus", null])(
     "rejects documentType %s before any check",
     async (type) => {
       await expect(connect(PAGE_ID, type).result).rejects.toMatchObject({ code: "AUTH_INVALID_DOCUMENT_TYPE" });
@@ -77,5 +78,15 @@ describe("onAuthenticate page authorization", () => {
     await expect(result).resolves.toEqual({ user: { id: "user-1", name: "U" } });
     expect(context.projectId).toBe("real-project");
     expect(connectionConfig.readOnly).toBe(true);
+  });
+
+  // plane-plus : une page du wiki n'a pas de projet ; ses droits viennent de api/plus/wiki/
+  it("opens a wiki page with the wiki rights", async () => {
+    getPageAccess.mockResolvedValue({ project_id: null, read_only: false });
+    const { result, context, connectionConfig } = connect(PAGE_ID, "workspace_page");
+    await expect(result).resolves.toEqual({ user: { id: "user-1", name: "U" } });
+    expect(getPageAccess).toHaveBeenCalledWith("session=abc", "ws", PAGE_ID, "view", "workspace_page");
+    expect(context.projectId).toBeNull();
+    expect(connectionConfig.readOnly).toBe(false);
   });
 });

@@ -25,6 +25,8 @@ import { useProjectCrumbProps } from "@/components/breadcrumbs/use-project-crumb
 import { useProject } from "@/hooks/store/use-project";
 import { useAppRouter } from "@/hooks/use-app-router";
 import { EPageStoreType, usePage, usePageStore } from "@/hooks/store";
+// plane-plus : pages parentes dans le fil d'Ariane (lot 6, voir PATCHES.md)
+import { usePlusAncestorCrumbs } from "@/plus/wiki/breadcrumbs";
 
 export interface IPagesHeaderProps {
   showButton?: boolean;
@@ -45,6 +47,11 @@ export const PageDetailsHeader = observer(function PageDetailsHeader() {
   const page = usePage({
     pageId: pageId?.toString() ?? "",
     storeType,
+  });
+  const ancestorCrumbs = usePlusAncestorCrumbs({
+    workspaceSlug: workspaceSlug?.toString() ?? "",
+    pageId: pageId?.toString(),
+    hrefFor: (id) => `/${workspaceSlug}/projects/${projectId}/pages/${id}`,
   });
   // derived values
   const projectPageIds = getCurrentProjectPageIds(projectId?.toString());
@@ -87,7 +94,7 @@ export const PageDetailsHeader = observer(function PageDetailsHeader() {
                 />
               }
             />
-
+            {ancestorCrumbs}
             <Breadcrumbs.Item
               component={
                 <BreadcrumbNavigationSelect
