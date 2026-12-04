@@ -135,6 +135,14 @@ Aucune accroche côté serveur : la route du front de Plane et les routes du SDK
 | `apps/web/components/pages/version/main-content.tsx`                                   | Bouton « Mettre en évidence les modifications » + `PlusVersionDiff` ; « Restaurer » appelle `plusRestorePageVersion` ; `handleRestore` → `_handleRestore` | 4.4 : comparaison, restauration par le serveur                                                 |
 | `apps/web/components/issues/issue-detail-widgets/issue-detail-widget-collapsibles.tsx` | `<PlusWorkItemPages />` sous les sections de Plane                                                                                                        | 4.5 : pages liées dans le détail d'une tâche (page et aperçu)                                  |
 
+Diagrammes Mermaid (bloc de l'éditeur de pages, code dans `packages/editor/src/plus/mermaid-*`, enregistré par `plus/configs.ts` et `plus/extensions.tsx`) :
+
+| Fichier                                        | Ce qui change                                                                   | Pourquoi                                       |
+| ---------------------------------------------- | ------------------------------------------------------------------------------- | ---------------------------------------------- |
+| `packages/editor/package.json`                 | Dépendance `mermaid` (chargée à la demande par un import dynamique)             | Rendu SVG des diagrammes                       |
+| `pnpm-lock.yaml`                               | Entrées de `mermaid` et de ses dépendances                                      | Suit `packages/editor/package.json`            |
+| `packages/editor/src/types/editor-extended.ts` | `TExtendedEditorCommands` reçoit `"plus-mermaid"` (même ligne que lots 7 et 12) | Clé de la commande « / » « Diagramme Mermaid » |
+
 Fichier du lot 6 modifié (code plane-plus, pas de Plane) : `apps/web/plus/wiki/page-detail.tsx` (`restoreVersion` branché).
 
 `PLANE_EXTRA_APPS` doit contenir `plane_plus.wiki` **et** `plane_plus.editor` (API, worker, beat) ; l'application refuse de démarrer sans `plane_plus.wiki`. Réglages facultatifs de l'API : `PLUS_LIVE_URL`, `PLUS_DRAWIO_URL`.

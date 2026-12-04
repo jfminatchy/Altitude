@@ -327,3 +327,38 @@ def test_ticket_d_ecriture_refuse_apres_usage(workspace, create_user):
         wiki.update_page(create_user, page, {"description_html": "<p>Après</p>"})
     headers = {"HTTP_LIVE_SERVER_SECRET_KEY": SECRET, "HTTP_X_PLUS_RESTORE_TOKEN": live.payload["token"]}
     assert APIClient().get(f"/api/plus/editor/live/pages/{page.id}/", **headers).status_code == 403
+
+
+MERMAID_API = '<pre><code class="language-mermaid">flowchart LR\n  A[Demande] --> B{Validée ?}\n  C <-- D</code></pre>'
+MERMAID_EDITOR = (
+    '<pre data-type="mermaid"><code class="language-mermaid">sequenceDiagram\n  Client-&gt;&gt;API: PUT</code></pre>'
+)
+
+
+@pytest.mark.unit
+class TestDiagrammeMermaid:
+    """Le nettoyage HTML de l'API garde les blocs Mermaid (et échappe le texte pour le serveur temps réel)."""
+
+    def test_nettoyage_garde_le_bloc(self):
+        cleaned = wiki.clean_html(MERMAID_API)
+        assert '<code class="language-mermaid">' in cleaned
+        # « > » et « < » échappés : l'analyseur HTML du serveur temps réel dupliquerait un « --> » brut.
+        assert "A[Demande] --&gt; B{Validée ?}" in cleaned
+        assert "C &lt;-- D" in cleaned
+        assert wiki.clean_html(MERMAID_EDITOR) == MERMAID_EDITOR
+
+    def test_page_creee_et_modifiee_par_le_sdk(self, api_key_client, workspace):
+        response = api_key_client.post(
+            v1(workspace, "pages/"), {"name": "Schéma", "description_html": MERMAID_API}, format="json"
+        )
+        assert response.status_code == 201, response.content
+        page = sdk.Page.model_validate(response.json())
+        assert '<code class="language-mermaid">flowchart LR' in page.description_html
+        live = FakeLive()
+        with patch(LIVE_POST, side_effect=live):
+            response = api_key_client.put(
+                v1(workspace, f"pages/{page.id}/"), update_body(description_html=MERMAID_EDITOR), format="json"
+            )
+        assert response.status_code == 200, response.content
+        assert live.payload["description_html"] == MERMAID_EDITOR
+        assert sdk.Page.model_validate(response.json()).description_html == MERMAID_EDITOR

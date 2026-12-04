@@ -39,6 +39,18 @@ Même chemin pour `PUT` (SDK : `update_workspace_page`, `update_project_page`, o
 
 **Réglage** : l'API joint le serveur temps réel par `LIVE_BASE_URL` + `LIVE_BASE_PATH` (réglage de Plane, `settings.LIVE_URL`). Si cette adresse n'est pas joignable depuis le conteneur de l'API (ex. pile locale : `http://localhost:3100` depuis le conteneur), définir **`PLUS_LIVE_URL`** (ex. `http://host.docker.internal:3100/live`). `LIVE_SERVER_SECRET_KEY` doit être le même dans l'API et le serveur temps réel (c'est déjà le cas dans les `.env` de Plane).
 
+## Diagrammes Mermaid
+
+Bloc « diagramme Mermaid » des pages (wiki et projets), ajouté après le lot 7 sur le modèle du bloc Draw.io : nœud `plusMermaid` dans le schéma partagé avec le serveur temps réel (`packages/editor/src/plus/mermaid-config.ts`), vue dans `mermaid-block.tsx`, rendu dans `mermaid-render.ts`.
+
+- **Insertion** : commande « / » « Diagramme Mermaid » (modèle de flowchart, ouvert en mode « Source »), ou ` ```mermaid ` suivi d'une espace en début de ligne. Un bloc de code dont la langue devient `mermaid` (collage) est converti.
+- **Deux modes** : « Aperçu » (le diagramme ; double-clic pour modifier) et « Source » (le texte, aperçu en direct dessous). Le source est le texte du nœud : il se modifie à plusieurs en direct, comme un bloc de code. `Ctrl+Entrée` sort du bloc.
+- **Erreur de syntaxe** : encadré « Le diagramme Mermaid contient une erreur » avec le message de Mermaid ; le reste de la page n'est pas touché.
+- **Thème** : clair ou sombre selon le thème de l'application (suivi en direct).
+- **Lecture seule** (page verrouillée, droits en lecture, aperçu d'une version) : le diagramme seul, sans boutons. Plane 1.5.1 ne publie pas de pages (`apps/space` ne sert que les tâches) : pas de page publiée à couvrir.
+- **HTML** : le bloc reste un bloc de code standard, lisible par l'API, le MCP et la recherche : `<pre data-type="mermaid"><code class="language-mermaid">…</code></pre>`. Une page créée ou modifiée par l'API avec `<pre><code class="language-mermaid">…</code></pre>` s'affiche en diagramme (conversion HTML → Yjs du serveur temps réel). Le nettoyage HTML de l'API (`validate_html_content` de Plane, appelé par `clean_html`) garde le bloc et échappe `<` et `>` dans le texte.
+- **Sécurité** : Mermaid n'est chargé qu'au premier diagramme affiché (import dynamique). `securityLevel: "strict"`, étiquettes en texte SVG (`htmlLabels: false`) : une balise écrite dans le diagramme reste du texte, les liens `javascript:` et les clics sont désactivés ; ces réglages sont dans `secure` (une directive `%%{init}%%` ne peut pas les changer).
+
 ## Droits
 
 | Action                                     | Qui                                                                                                                              |
@@ -190,5 +202,6 @@ Elle renvoie `project_id`, `page_plan`, `page_architecture`, `version_oldest`, `
 - **Une page dupliquée** garde l'identifiant des révisions de diagramme de la page d'origine : elles restent lisibles par qui peut lire la page d'origine ; modifier le diagramme dans la copie crée une révision rattachée à la copie.
 - **Comparaison** : au niveau des blocs de texte (pas de mise en forme, ni d'attributs comme une couleur) ; les images sont signalées sans être comparées.
 - **diagrams.net** : l'éditeur par défaut est `https://embed.diagrams.net` (Internet). Hors ligne, héberger diagrams.net (image Docker `jgraph/drawio`) et régler `PLUS_DRAWIO_URL`.
-- **Export PDF** d'une page : les blocs « tâche » et les diagrammes ne sont pas rendus par l'export du serveur temps réel.
+- **Export PDF** d'une page : les blocs « tâche » et les diagrammes (Draw.io, Mermaid : le source sort en bloc de code) ne sont pas rendus par l'export du serveur temps réel.
+- **HTML brut envoyé au serveur temps réel** : son analyseur HTML (happy-dom 21) duplique un `-->` brut et coupe un `<--` dans le texte. Le HTML qui passe par le nettoyage de l'API est échappé ; un HTML brut écrit autrement (directement en base, par exemple) y resterait exposé. Défaut de la bibliothèque, pas de plane-plus.
 - **Nettoyage** : les fichiers des révisions de diagramme ne sont pas purgés (ils servent aux anciennes versions).

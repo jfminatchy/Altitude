@@ -6,5 +6,10 @@
 
 import { PlusDatabaseExtensionConfig } from "./database-config";
 import { PlusDrawioExtensionConfig } from "./drawio-config";
+import { PlusMermaidExtensionConfig } from "./mermaid-config";
 
-export const PlusDocumentExtensionConfigs = [PlusDrawioExtensionConfig, PlusDatabaseExtensionConfig];
+export const PlusDocumentExtensionConfigs = [
+  PlusDrawioExtensionConfig,
+  PlusMermaidExtensionConfig,
+  PlusDatabaseExtensionConfig,
+];
