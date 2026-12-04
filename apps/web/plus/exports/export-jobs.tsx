@@ -66,7 +66,8 @@ export const PlusExportJobs = observer(function PlusExportJobs(props: { workspac
             </span>
             <span className="text-caption-md-regular text-tertiary">
               Demandé le {DATE_TIME.format(new Date(job.created_at))}
-              {job.status === "completed" && ` · ${job.row_count} lignes · ${size(job.file_size)}`}
+              {job.status === "completed" &&
+                ` · ${job.row_count} ${job.kind === "pages" ? "page(s)" : "lignes"} · ${size(job.file_size)}`}
               {job.status === "completed" &&
                 job.expires_at &&
                 ` · disponible jusqu'au ${DATE_TIME.format(new Date(job.expires_at))}`}

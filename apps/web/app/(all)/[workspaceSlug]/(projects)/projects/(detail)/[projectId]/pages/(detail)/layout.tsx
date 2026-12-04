@@ -14,6 +14,8 @@ import { EPageStoreType, usePageStore } from "@/hooks/store";
 // local components
 import type { Route } from "./+types/layout";
 import { PageDetailsHeader } from "./header";
+// plane-plus : enregistre la consultation de la page (lot 8, voir PATCHES.md)
+import { PlusPageViewTracker } from "@/plus/pagesearch/view-tracker";
 
 export default function ProjectPageDetailsLayout({ params }: Route.ComponentProps) {
   const { workspaceSlug, projectId } = params;
@@ -23,6 +25,7 @@ export default function ProjectPageDetailsLayout({ params }: Route.ComponentProp
   return (
     <>
       <AppHeader header={<PageDetailsHeader />} />
+      <PlusPageViewTracker />
       <ContentWrapper>
         <Outlet />
       </ContentWrapper>

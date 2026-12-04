@@ -14,6 +14,8 @@ import { cn } from "@plane/utils";
 import { usePowerK } from "@/hooks/store/use-power-k";
 import useDebounce from "@/hooks/use-debounce";
 import { WorkspaceService } from "@/services/workspace.service";
+// plane-plus : recherche dans le contenu des pages et pages du wiki (lot 8, voir PATCHES.md)
+import { plusSearchWorkspace } from "@/plus/pagesearch/power-k";
 // local imports
 import type { TPowerKContext, TPowerKPageType } from "../../core/types";
 import { PowerKModalNoSearchResultsCommand } from "./no-results-command";
@@ -47,12 +49,11 @@ export function PowerKModalSearchMenu(props: Props) {
     setIsSearching(true);
 
     if (debouncedSearchTerm) {
-      workspaceService
-        .searchWorkspace(workspaceSlug.toString(), {
-          ...(projectId ? { project_id: projectId.toString() } : {}),
-          search: debouncedSearchTerm,
-          workspace_search: !projectId ? true : isWorkspaceLevel,
-        })
+      plusSearchWorkspace(workspaceService, workspaceSlug.toString(), {
+        ...(projectId ? { project_id: projectId.toString() } : {}),
+        search: debouncedSearchTerm,
+        workspace_search: !projectId ? true : isWorkspaceLevel,
+      })
         // oxlint-disable-next-line no-shadow oxlint-disable-next-line promise/always-return
         .then((results) => {
           setResults(results);

@@ -24,6 +24,9 @@ export const extendedRoutes: RouteConfigEntry[] = [
         // Lot 6 : wiki de l'espace de travail
         layout("./(all)/[workspaceSlug]/(projects)/wiki/layout.tsx", [
           route(":workspaceSlug/wiki", "./(all)/[workspaceSlug]/(projects)/wiki/page.tsx"),
+          // Lot 8 : recherche dans les pages, statistiques et exports (avant :pageId, chemins fixes)
+          route(":workspaceSlug/wiki/search", "../plus/pagesearch/route/search.tsx"),
+          route(":workspaceSlug/wiki/insights", "../plus/pagesearch/route/insights.tsx"),
           route(":workspaceSlug/wiki/:pageId", "./(all)/[workspaceSlug]/(projects)/wiki/[pageId]/page.tsx"),
         ]),
         // Lot 4 : vues d'ensemble du projet et du module (dans le cadre d'un projet)

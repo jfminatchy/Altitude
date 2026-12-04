@@ -43,6 +43,8 @@ import type { TPageInstance } from "@/store/pages/base-page";
 import { usePlusPageActions } from "@/plus/wiki/page-actions";
 // plane-plus : enregistrer une page comme modèle (lot 2, voir PATCHES.md)
 import { usePlusPageMenuItems } from "@/plus/templates/page-menu";
+// plane-plus : « Statistiques » et « Exporter… » (lot 8, voir PATCHES.md)
+import { usePlusPageInsightsActions } from "@/plus/pagesearch/page-menu";
 
 export type TPageActions =
   | "full-screen"
@@ -88,6 +90,7 @@ export const PageActions = observer(function PageActions(props: Props) {
     page,
   });
   const plusActions = usePlusPageActions({ page, storeType });
+  const plusInsights = usePlusPageInsightsActions({ page });
   // derived values
   const {
     access,
@@ -199,8 +202,9 @@ export const PageActions = observer(function PageActions(props: Props) {
         .filter((item): item is TContextMenuItem & { key: TPageActions } => !!item),
       ...plusItems,
       ...plusActions.items,
+      ...plusInsights.items,
     ],
-    [optionsOrder, MENU_ITEMS, plusItems, plusActions.items]
+    [optionsOrder, MENU_ITEMS, plusItems, plusActions.items, plusInsights.items]
   );
 
   return (
@@ -212,6 +216,7 @@ export const PageActions = observer(function PageActions(props: Props) {
         storeType={storeType}
       />
       {plusActions.modals}
+      {plusInsights.modals}
       {parentRef && <ContextMenu parentRef={parentRef} items={arrangedOptions} />}
       <Menu>
         <MenuTrigger

@@ -24,6 +24,8 @@ import { generateWorkItemLink } from "@plane/utils";
 // components
 import type { TPowerKSearchResultsKeys } from "@/components/power-k/core/types";
 import { IssueIdentifier } from "@/components/issues/issue-detail/issue-identifier";
+// plane-plus : extrait du contenu sous le nom de la page (lot 8, voir PATCHES.md)
+import { PlusPowerKPageName } from "@/plus/pagesearch/power-k";
 
 export type TPowerKSearchResultGroupDetails = {
   icon?: React.ComponentType<{ className?: string }>;
@@ -94,12 +96,7 @@ export const POWER_K_SEARCH_RESULTS_GROUPS_MAP: Record<TPowerKSearchResultsKeys,
   },
   page: {
     icon: DocumentationOutline,
-    itemName: (page: IWorkspacePageSearchResult) => (
-      <p className="flex min-w-0 items-center gap-1">
-        <span className="shrink-0 text-caption-sm-regular text-tertiary">{page.project__identifiers?.[0]}</span>
-        <span className="truncate">{page.name}</span>
-      </p>
-    ),
+    itemName: (page: IWorkspacePageSearchResult) => <PlusPowerKPageName page={page} />,
     path: (page: IWorkspacePageSearchResult, projectId: string | undefined) => {
       let redirectProjectId = page?.project_ids?.[0];
       if (!!projectId && page?.project_ids?.includes(projectId)) redirectProjectId = projectId;

@@ -29,6 +29,7 @@ import { setToast } from "@plane/blocks/toast";
 import { cn, getPageName } from "@plane/utils";
 import { EPageStoreType, usePageStore } from "@/hooks/store";
 import { useAppRouter } from "@/hooks/use-app-router";
+import { PlusWikiSidebarLinks } from "@/plus/pagesearch/sidebar-links";
 import { PlusCollectionDialog } from "./collection-dialog";
 import type { TPlusCollection, TPlusTreePage } from "./service";
 import { plusWikiService } from "./service";
@@ -239,6 +240,9 @@ export const PlusWikiSidebar = observer(function PlusWikiSidebar() {
           </>
         )}
       </div>
+
+      {/* Lot 8 : recherche dans les pages, statistiques et exports */}
+      <PlusWikiSidebarLinks workspaceSlug={slug} />
 
       {collections.map((collection) => (
         <Section
