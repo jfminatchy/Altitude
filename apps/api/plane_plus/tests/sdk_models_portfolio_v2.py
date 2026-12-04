@@ -611,4 +611,3 @@ ReleaseComment.model_rebuild()
 ReleaseLink.model_rebuild()
 ReleaseChangelog.model_rebuild()
 ReleaseChildManageResult.model_rebuild()
-

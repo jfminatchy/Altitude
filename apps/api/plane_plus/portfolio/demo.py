@@ -206,10 +206,11 @@ def run(user, workspace, projects):
         )
 
     return {
-        "teamspace_id": str(team.id),
-        "initiative_id": str(initiative.id),
-        "dashboard_id": str(dashboard.id),
-        "release_id": str(current.id),
-        "release_previous_id": str(previous.id),
-        "project_id": str(app.id),
+        "portfolio_teamspace_id": str(team.id),
+        "portfolio_initiative_id": str(initiative.id),
+        "portfolio_dashboard_id": str(dashboard.id),
+        "portfolio_release_id": str(current.id),
+        "portfolio_release_previous_id": str(previous.id),
+        "portfolio_project_id": str(app.id),
+        "portfolio_workspace_slug": workspace.slug,
     }

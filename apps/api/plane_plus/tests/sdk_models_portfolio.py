@@ -1093,4 +1093,3 @@ CreateReleaseLabel.model_rebuild()
 UpdateReleaseChangelog.model_rebuild()
 AddReleaseWorkItems.model_rebuild()
 AddReleaseItemLabel.model_rebuild()
-

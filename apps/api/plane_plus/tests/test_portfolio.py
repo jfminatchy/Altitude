@@ -752,6 +752,6 @@ class TestDivers:
         assert Teamspace.objects.filter(workspace=workspace).count() == 1
         assert Initiative.objects.filter(workspace=workspace).count() == 1
         assert Release.objects.filter(workspace=workspace).count() == 2
-        dashboard = Dashboard.objects.get(id=ids["dashboard_id"])
+        dashboard = Dashboard.objects.get(id=ids["portfolio_dashboard_id"])
         for result in charts.charts(create_user, dashboard):
             assert result["status"] == 200, result
