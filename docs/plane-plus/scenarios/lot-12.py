@@ -68,9 +68,8 @@ def main(out_dir: str, state_file: str, ids_file: str) -> None:
 
         # 3. Le menu d'une colonne : renommer, changer le type, trier, supprimer
         table.get_by_role("columnheader").filter(has_text="Responsable").get_by_role("button").first.click()
-        page.get_by_text("Trier par ordre croissant").wait_for()
-        page.get_by_text("Type", exact=True).hover()
-        page.get_by_text("Multi-sélection").wait_for()
+        page.get_by_role("menuitem", name="Trier par ordre croissant").wait_for()
+        page.get_by_role("menuitem", name="Supprimer la colonne").wait_for()
         shot(
             "lot12-03-menu-colonne.png",
             "Le menu d'une colonne : renommer, changer de type (les valeurs sont converties), trier, supprimer.",
