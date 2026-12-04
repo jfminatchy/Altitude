@@ -24,6 +24,8 @@ import { SettingsSidebarSectionHeading } from "@/components/settings/sidebar/sec
 import { useUserPermissions } from "@/hooks/store/user";
 // plane-plus : modèles et tâches récurrentes (voir PATCHES.md)
 import { PlusWorkspaceSettingsNav } from "@/plus/templates/settings-nav";
+// plane-plus : journal d'audit (lot 11, voir PATCHES.md)
+import { PlusEventsWorkspaceSettingsNav } from "@/plus/events/settings-nav";
 // local imports
 import { WORKSPACE_SETTINGS_ICONS } from "./item-icon";
 
@@ -75,6 +77,8 @@ export const WorkspaceSettingsSidebarItemCategories = observer(function Workspac
       })}
       {/* plane-plus : modèles et tâches récurrentes */}
       <PlusWorkspaceSettingsNav />
+      {/* plane-plus : journal d'audit (lot 11) */}
+      <PlusEventsWorkspaceSettingsNav />
     </div>
   );
 });

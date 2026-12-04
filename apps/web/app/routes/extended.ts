@@ -62,6 +62,8 @@ export const extendedRoutes: RouteConfigEntry[] = [
       layout(`${SETTINGS}/layout.tsx`, [
         // Lot 2 : modèles de l'espace (la page affiche elle-même la barre latérale des réglages de l'espace)
         route(":workspaceSlug/settings/templates", "../plus/templates/pages/workspace-templates.tsx"),
+        // Lot 11 : journal d'audit de l'espace (administrateurs)
+        route(":workspaceSlug/settings/audit", "../plus/events/audit-page.tsx"),
         layout(`${SETTINGS}/settings/projects/layout.tsx`, [
           layout(`${SETTINGS}/settings/projects/[projectId]/layout.tsx`, [
             // Lot 2 : modèles et tâches récurrentes du projet
@@ -73,6 +75,9 @@ export const extendedRoutes: RouteConfigEntry[] = [
               ":workspaceSlug/settings/projects/:projectId/recurring",
               "../plus/templates/pages/project-recurring.tsx"
             ),
+            // Lot 11 : règles automatiques et intégration GitHub du projet
+            route(":workspaceSlug/settings/projects/:projectId/rules", "../plus/automations/rules-page.tsx"),
+            route(":workspaceSlug/settings/projects/:projectId/github", "../plus/github/settings-page.tsx"),
           ]),
         ]),
       ]),

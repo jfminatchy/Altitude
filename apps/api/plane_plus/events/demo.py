@@ -245,4 +245,5 @@ def run(user, workspace, projects):
 
         linked = issue or GithubReference.objects.filter(repository=repo, kind="pull_request").first().issue
         ids["events_github_issue_id"] = str(linked.id)
+        ids["events_github_issue_identifier"] = f"{project.identifier}-{linked.sequence_id}"
     return ids
