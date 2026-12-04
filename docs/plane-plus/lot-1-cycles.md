@@ -24,6 +24,48 @@ Le report par l'arrêt manuel et le report automatique utilisent la fonction de 
 
 Les invités n'ont pas accès au graphique jour par jour : il donne des comptes globaux, comme le détail d'un cycle dans Plane, que les invités ne voient pas non plus.
 
+## API
+
+Routes `api/plus/cycles/workspaces/<slug>/…`, authentification par session (front) ou par clé d'API Plane (`X-API-Key`). Le SDK `plane-sdk` ne prévoit pas ces actions : pas de route compatible SDK pour ce lot.
+
+| Méthode | Chemin                                             | Droits             | Corps / réponse                                                                                                                                                                   |
+| ------- | -------------------------------------------------- | ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| GET     | `active-cycles/`                                   | membre de l'espace | cycles en cours des projets de l'utilisateur                                                                                                                                      |
+| GET     | `projects/<projet>/settings/`                      | admin, membre      | réglages d'automatisation                                                                                                                                                         |
+| PATCH   | `projects/<projet>/settings/`                      | admin              | `{"auto_transfer": true, "auto_schedule": true, "cycle_duration_days": 14, "gap_days": 0, "upcoming_count": 2, "name_template": "Sprint {n}"}` ; réponse avec `created_cycle_ids` |
+| POST    | `projects/<projet>/cycles/<cycle>/start/`          | admin, membre      | démarre un cycle à venir                                                                                                                                                          |
+| POST    | `projects/<projet>/cycles/<cycle>/stop/`           | admin, membre      | `{"transfer_to_cycle_id": "<id>"}` (facultatif) ; réponse avec `transfer`                                                                                                         |
+| GET     | `projects/<projet>/cycles/<cycle>/daily-progress/` | admin, membre      | `days` : un relevé par jour et par groupe d'état                                                                                                                                  |
+
+Exemple :
+
+```bash
+curl -X POST -H "X-API-Key: $PLANE_API_KEY" \
+  https://plane.exemple.fr/api/plus/cycles/workspaces/demo/projects/<projet>/cycles/<cycle>/stop/ \
+  -H "Content-Type: application/json" -d '{"transfer_to_cycle_id": "<cycle suivant>"}'
+```
+
+Les erreurs métier répondent 400 avec un message en français : `{"error": "Un autre cycle du projet est en cours sur cette période : arrêtez-le d'abord."}`.
+
+## MCP
+
+Outil `plus_cycle` du serveur MCP plane-plus :
+
+| Action            | Paramètres                                                    |
+| ----------------- | ------------------------------------------------------------- |
+| `list_active`     | —                                                             |
+| `start`           | `project_id`, `cycle_id`                                      |
+| `stop`            | `project_id`, `cycle_id`, `transfer_to_cycle_id` (facultatif) |
+| `daily_progress`  | `project_id`, `cycle_id`                                      |
+| `get_settings`    | `project_id`                                                  |
+| `update_settings` | `project_id` et les réglages à changer                        |
+
+La création, la modification et le transfert manuel des cycles passent par l'outil officiel `cycle`.
+
+```bash
+uv run python scripts/plus_smoke.py plus_cycle '{"action": "list_active"}'
+```
+
 ## Tâche planifiée
 
 `plane_plus.cycles.tasks.run_cycle_automations`, à la 5ᵉ minute de chaque heure. Elle est inscrite dans `django_celery_beat` par `migrate` (signal `post_migrate`). L'heure de passage tient compte du fait que chaque projet a son propre fuseau : un cycle finit à 23 h 59 heure du projet. Le worker et le beat doivent avoir `PLANE_EXTRA_APPS` avec `plane_plus.cycles`.
