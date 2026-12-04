@@ -532,3 +532,23 @@ class TestApiSdk:
         response = api_key_client.get(wiki(workspace, "tree/"))
         assert response.status_code == 200
         assert [p["id"] for p in response.json()["pages"]] == [str(page.id)]
+
+
+# --- Données de démonstration ------------------------------------------------------------
+
+
+@pytest.mark.unit
+def test_donnees_de_demonstration(workspace, create_user, project):
+    from plane_plus.wiki.demo import run
+
+    ids = run(create_user, workspace, [project])
+    assert run(create_user, workspace, [project]) == ids  # relançable sans doublon
+    checklist = Page.objects.get(pk=ids["wiki_checklist"])
+    assert [p.name for p in services.ancestors(checklist)] == [
+        "Accueil de l'équipe",
+        "Arrivée d'un nouveau collaborateur",
+    ]
+    colleague = User.objects.get(email=ids["colleague_email"])
+    assert acl.page_access(colleague, Page.objects.get(pk=ids["wiki_shared"])) == EDIT
+    assert acl.page_access(colleague, Page.objects.get(pk=ids["wiki_budget"])) == VIEW
+    assert acl.page_access(colleague, Page.objects.get(pk=ids["project_retro"])) == VIEW
