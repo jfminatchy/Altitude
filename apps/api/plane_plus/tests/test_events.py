@@ -370,3 +370,25 @@ class TestConservation:
         member = client_for(workspace, project, 15, 15).user
         with pytest.raises(ExportError):
             exports.validate_params(member, workspace, {})
+
+
+@pytest.mark.unit
+@pytest.mark.skipif(
+    not {"plane_plus.automations", "plane_plus.github"} <= set(settings.PLANE_EXTRA_APPS),
+    reason="démonstration complète : automatisations et GitHub activés",
+)
+def test_donnees_de_demonstration(workspace, project, create_user):
+    from plane_plus.automations.models import Automation, AutomationRun
+    from plane_plus.events.demo import run
+    from plane_plus.github.models import GithubReference
+
+    other = make_project(workspace, create_user, identifier="APP", name="Appli")
+    ids = run(create_user, workspace, [project, other])
+    again = run(create_user, workspace, [project, other])  # idempotent
+    assert ids["events_rule_ids"] == again["events_rule_ids"]
+    assert Automation.objects.filter(project=project).count() == 4
+    assert AutomationRun.objects.filter(automation__project=project, status="succeeded").exists()
+    refs = GithubReference.objects.filter(repository_id=ids["events_repository_id"])
+    assert {r.kind for r in refs} == {"commit", "branch", "pull_request"}
+    assert refs.filter(kind="pull_request", state="merged").exists()
+    assert Event.objects.filter(workspace=workspace, actor=create_user, event_name="member.role_changed").exists()

@@ -394,6 +394,21 @@ def delete_edge(edge, user):
 # --- Règles de l'écran (graphe linéaire) ---------------------------------------------------
 
 
+def _parse_rule(raw) -> dict:
+    import json
+
+    if isinstance(raw, str):
+        try:
+            raw = json.loads(raw)
+        except ValueError:
+            raise AutomationError(
+                "« rule » doit être un objet JSON {trigger, conditions, actions} (voir le catalogue)."
+            ) from None
+    if not isinstance(raw, dict):
+        raise AutomationError("« rule » doit être un objet JSON {trigger, conditions, actions} (voir le catalogue).")
+    return {key: raw[key] for key in ("trigger", "conditions", "actions") if key in raw}
+
+
 def to_rule(automation) -> dict:
     """Règle « quand / si / alors » ; `editable` faux si le graphe a été construit autrement (API)."""
     nodes = list(automation.nodes.all())
@@ -434,7 +449,12 @@ def to_rule(automation) -> dict:
 
 @transaction.atomic
 def save_rule(workspace, project, user, data, automation=None) -> Automation:
-    """Crée ou remplace une règle : déclencheur, conditions facultatives, actions dans l'ordre."""
+    """Crée ou remplace une règle : déclencheur, conditions facultatives, actions dans l'ordre.
+
+    `rule` (facultatif) : la règle en texte JSON {trigger, conditions, actions}, comme l'envoie le MCP.
+    """
+    if "rule" in data:
+        data = {**{k: v for k, v in data.items() if k != "rule"}, **_parse_rule(data["rule"])}
     trigger = data.get("trigger") or {}
     actions = data.get("actions") or []
     conditions = data.get("conditions")

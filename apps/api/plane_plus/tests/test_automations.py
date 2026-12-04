@@ -513,6 +513,22 @@ class TestRoutesRegles:
         assert refused.status_code == 400 and "déclencheur" in refused.json()["error"]
         assert session_client.delete(plus(workspace, project, f"rules/{rule_id}/")).status_code == 204
 
+    def test_regle_en_texte_json_comme_le_mcp(self, workspace, project, api_key_client):
+        rule_text = json.dumps(
+            {
+                "trigger": {"handler_name": "comment_created"},
+                "actions": [{"handler_name": "change_state", "config": {"state_id": str(project.states["doing"].id)}}],
+            }
+        )
+        body = {"name": "Commentaire = en cours", "rule": rule_text, "is_enabled": True}
+        created = api_key_client.post(plus(workspace, project, "rules/"), body, format="json")
+        assert created.status_code == 201, created.content
+        assert created.json()["trigger"]["handler_name"] == "comment_created"
+        bad = api_key_client.post(
+            plus(workspace, project, "rules/"), {"name": "x", "rule": "pas du json"}, format="json"
+        )
+        assert bad.status_code == 400 and "objet JSON" in bad.json()["error"]
+
     def test_catalogue_et_droits(self, workspace, project):
         member = client_for(workspace, project, 15, 15)
         catalog = member.get(f"/api/plus/automations/workspaces/{workspace.slug}/catalog/").json()

@@ -25,7 +25,8 @@ if "plane_plus.github" in settings.PLANE_EXTRA_APPS:
     from plane_plus.github import services
     from plane_plus.github.models import GithubDelivery, GithubReference, GithubRepository
 
-PAYLOADS = Path(__file__).parent / "github_payloads"
+# Charges utiles GitHub enregistrées (aussi rejouées par les données de démonstration)
+PAYLOADS = Path(__file__).resolve().parent.parent / "github" / "samples"
 
 
 def payload(name) -> bytes:

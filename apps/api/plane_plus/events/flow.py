@@ -132,7 +132,8 @@ def _describe_origin(actor, request, source):
     """(actor_type, source) selon le contexte."""
     ctx = _acting.get()
     if ctx is not None:
-        return "system", source or ctx.get("source") or "system"
+        robot = ctx.get("automation") or actor is None or getattr(actor, "is_bot", False)
+        return ("system" if robot else "user"), source or ctx.get("source") or "system"
     if actor is not None and getattr(actor, "is_bot", False):
         return "system", source or "system"
     if request is None:
