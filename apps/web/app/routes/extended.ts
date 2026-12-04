@@ -17,6 +17,10 @@ export const extendedRoutes: RouteConfigEntry[] = [
       layout("./(all)/[workspaceSlug]/(projects)/layout.tsx", [
         // Lot 3 : page « Temps passé » de l'espace
         layout("../plus/worklogs/route/layout.tsx", [route(":workspaceSlug/time", "../plus/worklogs/route/page.tsx")]),
+        // Lot 9 : fiches clients de l'espace
+        layout("../plus/customers/route/layout.tsx", [
+          route(":workspaceSlug/customers", "../plus/customers/route/page.tsx"),
+        ]),
         // Lot 6 : wiki de l'espace de travail
         layout("./(all)/[workspaceSlug]/(projects)/wiki/layout.tsx", [
           route(":workspaceSlug/wiki", "./(all)/[workspaceSlug]/(projects)/wiki/page.tsx"),

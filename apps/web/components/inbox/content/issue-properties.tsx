@@ -31,6 +31,8 @@ import { IssueLabel } from "@/components/issues/issue-detail/label";
 import { useProject } from "@/hooks/store/use-project";
 import { useUserProfile } from "@/hooks/store/user";
 import { useAppRouter } from "@/hooks/use-app-router";
+// plane-plus : origine et demandeur d'une demande entrante (lot 9, voir PATCHES.md)
+import { PlusIntakeRequester } from "@/plus/intake/requester";
 
 type Props = {
   workspaceSlug: string;
@@ -176,6 +178,7 @@ export const InboxIssueContentProperties = observer(function InboxIssueContentPr
                 </ControlLink>
               </SidebarPropertyListItem>
             )}
+            <PlusIntakeRequester workspaceSlug={workspaceSlug} projectId={projectId} issueId={issue.id} />
           </div>
         </div>
       </div>

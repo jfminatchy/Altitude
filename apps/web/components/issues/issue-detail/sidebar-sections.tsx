@@ -30,6 +30,8 @@ import { useMember } from "@/hooks/store/use-member";
 import { useProject } from "@/hooks/store/use-project";
 // plane-plus : temps passé sur la tâche (lot 3, voir PATCHES.md)
 import { PlusIssueWorklogs } from "@/plus/worklogs/issue-worklogs";
+// plane-plus : clients liés à la tâche (lot 9, voir PATCHES.md)
+import { PlusIssueCustomers } from "@/plus/customers/issue-customers";
 // local imports
 import { IssueCycleSelect } from "./cycle-select";
 import { IssueLabel } from "./label";
@@ -146,6 +148,7 @@ export const IssueDetailSidebarSections = observer(function IssueDetailSidebarSe
           )}
 
           <PlusIssueWorklogs workspaceSlug={workspaceSlug} projectId={projectId} issueId={issueId} />
+          <PlusIssueCustomers workspaceSlug={workspaceSlug} issueId={issueId} disabled={disabled} />
         </IssueDetailSidebarGroup>
 
         {hasProjectStructureProperties && (
