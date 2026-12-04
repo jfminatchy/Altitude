@@ -74,7 +74,7 @@ export const PlusProjectTemplateSelect = observer(function PlusProjectTemplateSe
           value={value ?? ""}
           onChange={(e) => onChange(e.target.value || null)}
         >
-          <option value="">Projet vierge (réglages de Plane)</option>
+          <option value="">Projet vierge (réglages par défaut)</option>
           {published.map((t) => (
             <option key={t.id} value={t.id}>
               {t.name}
