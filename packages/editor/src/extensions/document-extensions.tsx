@@ -7,6 +7,8 @@
 import type { HocuspocusProvider } from "@hocuspocus/provider";
 import type { AnyExtension } from "@tiptap/core";
 import { SlashCommands } from "@/extensions";
+// plane-plus : blocs « tâche » et « diagramme Draw.io » (lot 7)
+import { getPlusDocumentExtensions, getPlusSlashCommandOptions } from "@/plus/extensions";
 // types
 import type { IEditorProps, TExtensions, TUserDetails } from "@/types";
 
@@ -28,7 +30,7 @@ const extensionRegistry: TDocumentEditorAdditionalExtensionsRegistry[] = [
   {
     isEnabled: (disabledExtensions) => !disabledExtensions.includes("slash-commands"),
     getExtension: ({ disabledExtensions, flaggedExtensions }) =>
-      SlashCommands({ disabledExtensions, flaggedExtensions }),
+      SlashCommands({ disabledExtensions, flaggedExtensions, additionalOptions: getPlusSlashCommandOptions() }),
   },
 ];
 
@@ -39,5 +41,5 @@ export function DocumentEditorAdditionalExtensions(props: TDocumentEditorAdditio
     .filter((config) => config.isEnabled(disabledExtensions, flaggedExtensions))
     .map((config) => config.getExtension(props));
 
-  return documentExtensions;
+  return [...documentExtensions, ...getPlusDocumentExtensions()];
 }

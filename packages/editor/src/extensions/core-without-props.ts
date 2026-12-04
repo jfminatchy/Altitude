@@ -26,6 +26,8 @@ import { TableHeader, TableCell, TableRow, Table } from "./table";
 import { CustomTextAlignExtension } from "./text-align";
 import { CustomTextStyle as TextStyle } from "./text-style";
 import { WorkItemEmbedExtensionConfig } from "./work-item-embed/extension-config";
+// plane-plus : diagrammes Draw.io dans les pages (lot 7), aussi pour le serveur temps réel
+import { PlusDrawioExtensionConfig } from "@/plus/drawio-config";
 
 export const CoreEditorExtensionsWithoutProps = [
   CustomStarterKitExtension({
@@ -63,4 +65,4 @@ export const CoreEditorExtensionsWithoutProps = [
   ...CoreEditorAdditionalExtensionsWithoutProps,
 ];
 
-export const DocumentEditorExtensionsWithoutProps = [WorkItemEmbedExtensionConfig];
+export const DocumentEditorExtensionsWithoutProps = [WorkItemEmbedExtensionConfig, PlusDrawioExtensionConfig];

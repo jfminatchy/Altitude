@@ -25,5 +25,8 @@ export { ADDITIONAL_EXTENSIONS } from "@/constants/extensions";
 // types
 export * from "@/types";
 
+// plane-plus : blocs ajoutés à l'éditeur de pages (lot 7)
+export * from "@/plus";
+
 // additional exports
 export { TrailingNode } from "@/extensions/trailing-node";
