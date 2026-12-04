@@ -142,6 +142,8 @@ export const PlusTemplateDialog = observer(function PlusTemplateDialog(props: Pr
   const states = projectId ? (getProjectStates(projectId) ?? []) : [];
   const labels = projectId ? (getProjectLabels(projectId) ?? []) : [];
   const memberIds = projectId ? (getProjectMemberIds(projectId, false) ?? []) : [];
+  const stateValue =
+    states.find((s) => s.id === draft.state || s.name.toLowerCase() === draft.state.toLowerCase())?.id ?? "";
   const set = (changes: Partial<Draft>) => setDraft((d) => ({ ...d, ...changes }));
 
   const buildData = (): Record<string, unknown> => {
@@ -294,7 +296,7 @@ export const PlusTemplateDialog = observer(function PlusTemplateDialog(props: Pr
                         {projectId ? (
                           <select
                             className={inputClass}
-                            value={draft.state}
+                            value={stateValue}
                             onChange={(e) => set({ state: e.target.value })}
                           >
                             <option value="">État par défaut du projet</option>

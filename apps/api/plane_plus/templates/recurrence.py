@@ -15,6 +15,8 @@ from datetime import timedelta
 from django.db import transaction
 from django.utils import timezone
 
+from plane.db.models import ProjectMember
+
 from . import schedule, services
 from .models import Recurrence, RecurrenceOccurrence, Template
 
@@ -102,8 +104,19 @@ def process(recurrence_id, now=None):
         today = services.project_today(recurrence.project, now)
         if recurrence.next_date > today:
             return None
-        if recurrence.owner is None:
-            logger.warning("Récurrence %s sans auteur : désactivée", recurrence.id)
+        owner_is_member = (
+            recurrence.owner_id is not None
+            and ProjectMember.objects.filter(
+                project_id=recurrence.project_id,
+                member_id=recurrence.owner_id,
+                is_active=True,
+                role__gte=services.ROLE_MEMBER,
+            ).exists()
+        )
+        if not owner_is_member:
+            # Jamais de tâche au nom de quelqu'un qui a quitté le projet : la récurrence attend
+            # qu'un membre la réenregistre (elle devient alors son auteur).
+            logger.warning("Récurrence %s : son auteur n'est plus membre du projet, mise en pause", recurrence.id)
             recurrence.is_active = False
             recurrence.save(update_fields=["is_active", "updated_at"])
             return None

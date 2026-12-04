@@ -39,6 +39,8 @@ import type { EPageStoreType } from "@/hooks/store";
 import { usePageFlag } from "@/hooks/use-page-flag";
 // store types
 import type { TPageInstance } from "@/store/pages/base-page";
+// plane-plus : enregistrer une page comme modèle (voir PATCHES.md)
+import { usePlusPageMenuItems } from "@/plus/templates/page-menu";
 
 export type TPageActions =
   | "full-screen"
@@ -67,9 +69,12 @@ export const PageActions = observer(function PageActions(props: Props) {
   const { extraOptions, optionsOrder, page, parentRef, storeType } = props;
   // plane hooks
   const { t } = useTranslation();
+  // plane-plus : « Enregistrer comme modèle », après les actions de Plane
+  const plusItems = usePlusPageMenuItems<TContextMenuItem & { key: TPageActions }>(page);
   // states
   const [deletePageModal, setDeletePageModal] = useState(false);
-  const [movePageModal, setMovePageModal] = useState(false);
+  // plane-plus : variable inutilisée de Plane, écartée pour le contrôle oxlint avant commit
+  const [, setMovePageModal] = useState(false);
   // params
   const { workspaceSlug } = useParams();
   // page flag
@@ -188,8 +193,9 @@ export const PageActions = observer(function PageActions(props: Props) {
     () =>
       optionsOrder
         .map((key) => MENU_ITEMS.find((item) => item.key === key))
-        .filter((item): item is TContextMenuItem & { key: TPageActions } => !!item),
-    [optionsOrder, MENU_ITEMS]
+        .filter((item): item is TContextMenuItem & { key: TPageActions } => !!item)
+        .concat(plusItems),
+    [optionsOrder, MENU_ITEMS, plusItems]
   );
 
   return (

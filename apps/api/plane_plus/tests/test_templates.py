@@ -502,6 +502,13 @@ class TestRecurrences:
         rec.refresh_from_db()
         assert rec.next_date is None
 
+    def test_auteur_parti_met_en_pause(self, make_recurrence, project, create_user):
+        rec = make_recurrence()
+        ProjectMember.objects.filter(project=project, member=create_user).update(is_active=False)
+        assert recurrence.process(rec.id) is None
+        rec.refresh_from_db()
+        assert rec.is_active is False
+
     def test_desactivee_ne_cree_rien(self, make_recurrence):
         rec = make_recurrence()
         Recurrence.objects.filter(id=rec.id).update(is_active=False)
@@ -865,9 +872,10 @@ def test_donnees_de_demonstration_idempotentes(workspace, project, states, creat
 
     ids = demo.run(create_user, workspace, [project])
     assert demo.run(create_user, workspace, [project]) == ids
-    daily = Recurrence.objects.get(id=ids["recurrence_ids"][1])
+    daily = Recurrence.objects.get(id=ids["templates_recurrence_ids"][1])
     assert daily.occurrences.filter(status=RecurrenceOccurrence.CREATED).count() == 4
     assert Template.objects.filter(workspace=workspace).count() == 6
+    assert ids["templates_issue_identifier"].startswith("PRJ-")
 
 
 @pytest.mark.contract

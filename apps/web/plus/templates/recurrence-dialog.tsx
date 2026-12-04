@@ -102,6 +102,8 @@ export const PlusRecurrenceDialog = observer(function PlusRecurrenceDialog(props
     // oxlint-disable-next-line eslint-plugin-react-hooks/exhaustive-deps
   }, [isOpen, recurrence?.id]);
 
+  const stateValue =
+    states.find((s) => s.id === draft.state || s.name.toLowerCase() === draft.state.toLowerCase())?.id ?? "";
   const set = (changes: Partial<Draft>) => setDraft((d) => ({ ...d, ...changes }));
   const fromTemplate = !!draft.source;
 
@@ -227,7 +229,7 @@ export const PlusRecurrenceDialog = observer(function PlusRecurrenceDialog(props
                         <span className={captionClass}>État</span>
                         <select
                           className={inputClass}
-                          value={draft.state}
+                          value={stateValue}
                           onChange={(e) => set({ state: e.target.value })}
                         >
                           <option value="">État par défaut du projet</option>

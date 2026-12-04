@@ -107,7 +107,7 @@ def run(user, workspace, projects):
         "Pour tous les projets",
     )
     client = _template(
-        workspace, None, "project", "Projet client", CLIENT_PROJECT, user, "6 états, 3 modules, tâches de démarrage"
+        workspace, None, "project", "Projet client", CLIENT_PROJECT, user, "Pour démarrer un projet client"
     )
 
     # Tâches récurrentes : un point hebdomadaire et une vérification quotidienne avec trois jours d'historique.
@@ -146,11 +146,14 @@ def run(user, workspace, projects):
             recurrence.process(daily.id, now=moment)
         daily.refresh_from_db()
 
+    last = daily.occurrences.filter(issue__isnull=False).select_related("issue").order_by("-date").first()
     return {
-        "project_id": str(app.id),
-        "work_item_template_ids": [str(bug.id), str(feature.id), str(review.id)],
-        "bug_template_id": str(bug.id),
-        "page_template_ids": [str(meeting.id), str(scoping.id)],
-        "project_template_id": str(client.id),
-        "recurrence_ids": [str(weekly.id), str(daily.id)],
+        "templates_workspace_slug": workspace.slug,
+        "templates_project_id": str(app.id),
+        "templates_work_item_template_ids": [str(bug.id), str(feature.id), str(review.id)],
+        "templates_bug_template_id": str(bug.id),
+        "templates_page_template_ids": [str(meeting.id), str(scoping.id)],
+        "templates_project_template_id": str(client.id),
+        "templates_recurrence_ids": [str(weekly.id), str(daily.id)],
+        "templates_issue_identifier": f"{app.identifier}-{last.issue.sequence_id}" if last else None,
     }

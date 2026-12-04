@@ -42,13 +42,15 @@ type Props = {
   onChange: (templateId: string | null) => void;
 };
 
+const count = (n: number | undefined, one: string, many: string) => (n ? `${n} ${n > 1 ? many : one}` : null);
+
 const summary = (data: TPlusProjectData) => {
   const parts = [
-    data.states?.length ? `${data.states.length} états` : null,
-    data.labels?.length ? `${data.labels.length} libellés` : null,
-    data.modules?.length ? `${data.modules.length} modules` : null,
-    data.work_items?.length ? `${data.work_items.length} tâches de départ` : null,
-    data.pages?.length ? `${data.pages.length} pages` : null,
+    count(data.states?.length, "état", "états"),
+    count(data.labels?.length, "libellé", "libellés"),
+    count(data.modules?.length, "module", "modules"),
+    count(data.work_items?.length, "tâche de départ", "tâches de départ"),
+    count(data.pages?.length, "page", "pages"),
   ].filter(Boolean);
   return parts.length ? parts.join(", ") : "réglages des fonctions uniquement";
 };
