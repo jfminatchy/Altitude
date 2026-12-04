@@ -868,3 +868,12 @@ def test_donnees_de_demonstration_idempotentes(workspace, project, states, creat
     daily = Recurrence.objects.get(id=ids["recurrence_ids"][1])
     assert daily.occurrences.filter(status=RecurrenceOccurrence.CREATED).count() == 4
     assert Template.objects.filter(workspace=workspace).count() == 6
+
+
+@pytest.mark.contract
+def test_lecture_par_l_espace_d_un_modele_de_projet_reservee_a_ses_membres(
+    member_client, outsider_client, workspace, project
+):
+    template = make_template(workspace, project, "work_item", {"name": "Du projet"})
+    assert member_client.get(wurl(workspace, f"templates/{template.id}/")).status_code == 200
+    assert outsider_client.get(wurl(workspace, f"templates/{template.id}/")).status_code == 404

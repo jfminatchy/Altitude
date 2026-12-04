@@ -28,6 +28,7 @@ from crum import impersonate
 from django.core.serializers.json import DjangoJSONEncoder
 from django.db import transaction
 from django.utils import timezone
+from django.utils.html import strip_tags
 
 from plane.db.models import EstimatePoint, Intake, Issue, Label, Module, ModuleIssue, ProjectMember, State
 from plane.db.models.state import DEFAULT_STATES
@@ -664,6 +665,9 @@ def template_input(data, partial=False):
     summary = data.get("short_description")
     if summary is None and isinstance(data.get("description"), str):
         summary = data["description"]
+    # L'outil MCP officiel range le résumé d'un modèle de l'espace dans description_html.
+    if summary is None and isinstance(data.get("description_html"), str) and not partial:
+        summary = strip_tags(data["description_html"])
     if summary is not None:
         fields["short_description"] = _text(summary, "short_description") or ""
     if data.get("description_html") is not None:

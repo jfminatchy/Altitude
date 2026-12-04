@@ -21,6 +21,8 @@ import { SettingsSidebarItem } from "@/components/settings/sidebar/item";
 import { SettingsSidebarSectionHeading } from "@/components/settings/sidebar/section-heading";
 // hooks
 import { useUserPermissions } from "@/hooks/store/user";
+// plane-plus : modèles et tâches récurrentes (voir PATCHES.md)
+import { PlusProjectSettingsNav } from "@/plus/templates/settings-nav";
 // local imports
 import { PROJECT_SETTINGS_ICONS } from "./item-icon";
 
@@ -77,6 +79,8 @@ export const ProjectSettingsSidebarItemCategories = observer(function ProjectSet
           </div>
         );
       })}
+      {/* plane-plus : modèles et tâches récurrentes */}
+      <PlusProjectSettingsNav projectId={projectId} />
     </div>
   );
 });

@@ -133,15 +133,19 @@ class WorkspaceTemplatesEndpoint(PlusAPIView):
 class WorkspaceTemplateDetailEndpoint(PlusAPIView):
     template_type = None
 
-    def _get(self, slug, template_id):
-        templates = Template.objects.filter(workspace__slug=slug, id=template_id, project__isnull=True)
+    def _get(self, slug, template_id, reader=None):
+        """Modèle de l'espace ; en lecture, aussi ceux des projets dont le lecteur est membre."""
+        scope = Q(project__isnull=True)
+        if reader is not None:
+            scope |= Q(project_id__in=_member_project_ids(slug, reader))
+        templates = Template.objects.filter(scope, workspace__slug=slug, id=template_id)
         if self.template_type:
             templates = templates.filter(template_type=self.template_type)
         return templates.first()
 
     @allow_permission([ROLE.ADMIN, ROLE.MEMBER], level="WORKSPACE")
     def get(self, request, slug, template_id):
-        template = self._get(slug, template_id)
+        template = self._get(slug, template_id, reader=request.user)
         return Response(template_to_dict(template)) if template else _not_found()
 
     @allow_permission([ROLE.ADMIN], level="WORKSPACE")

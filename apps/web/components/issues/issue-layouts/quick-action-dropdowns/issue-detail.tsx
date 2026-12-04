@@ -39,6 +39,8 @@ import { CreateUpdateIssueModal } from "../../issue-modal/modal";
 import type { IQuickActionProps } from "../list/list-view-types";
 import type { MenuItemFactoryProps } from "./helper";
 import { useWorkItemDetailMenuItems, quickActionTriggerGuard, stopQuickActionPropagation } from "./helper";
+// plane-plus : enregistrer comme modèle, répéter la tâche (voir PATCHES.md)
+import { usePlusWorkItemMenuItems } from "@/plus/templates/work-item-menu";
 
 type TWorkItemDetailQuickActionProps = IQuickActionProps & {
   toggleEditIssueModal?: (value: boolean) => void;
@@ -158,7 +160,13 @@ export const WorkItemDetailQuickActions = observer(function WorkItemDetailQuickA
   };
 
   //   const MENU_ITEMS = useWorkItemDetailMenuItems(menuItemProps);
-  const baseMenuItems = useWorkItemDetailMenuItems(menuItemProps);
+  // plane-plus : « Enregistrer comme modèle » et « Répéter cette tâche »
+  const plus = usePlusWorkItemMenuItems({
+    issue,
+    workspaceSlug: workspaceSlug?.toString() ?? "",
+    isEditingAllowed,
+  });
+  const baseMenuItems = [...useWorkItemDetailMenuItems(menuItemProps), ...plus.items];
 
   const MENU_ITEMS = baseMenuItems
     // oxlint-disable-next-line oxc/no-map-spread
@@ -235,6 +243,7 @@ export const WorkItemDetailQuickActions = observer(function WorkItemDetailQuickA
         fetchIssueDetails={false}
       />
 
+      {plus.modals}
       <ContextMenu parentRef={parentRef} items={CONTEXT_MENU_ITEMS} />
       <Menu>
         <MenuTrigger

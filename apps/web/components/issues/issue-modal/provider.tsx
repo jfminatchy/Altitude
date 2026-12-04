@@ -12,6 +12,8 @@ import type { ISearchIssueResponse, TIssue } from "@plane/types";
 import { IssueModalContext } from "@/components/issues/issue-modal/context";
 // hooks
 import { useUser } from "@/hooks/store/user/user-user";
+// plane-plus : modèles de tâches (voir PATCHES.md)
+import { PlusIssueTemplateProvider, usePlusIssueModalTemplates } from "@/plus/templates/issue-modal";
 
 export type TIssueModalProviderProps = {
   templateId?: string;
@@ -26,6 +28,7 @@ export const IssueModalProvider = observer(function IssueModalProvider(props: TI
   const [selectedParentIssue, setSelectedParentIssue] = useState<ISearchIssueResponse | null>(null);
   // store hooks
   const { projectsWithCreatePermissions } = useUser();
+  const plusTemplates = usePlusIssueModalTemplates();
   // derived values
   const projectIdsWithCreatePermissions = Object.keys(projectsWithCreatePermissions ?? {});
 
@@ -34,10 +37,6 @@ export const IssueModalProvider = observer(function IssueModalProvider(props: TI
       // oxlint-disable-next-line react/jsx-no-constructed-context-values
       value={{
         allowedProjectIds: allowedProjectIds ?? projectIdsWithCreatePermissions,
-        workItemTemplateId: null,
-        setWorkItemTemplateId: () => {},
-        isApplyingTemplate: false,
-        setIsApplyingTemplate: () => {},
         selectedParentIssue,
         setSelectedParentIssue,
         issuePropertyValues: {},
@@ -49,12 +48,11 @@ export const IssueModalProvider = observer(function IssueModalProvider(props: TI
         handlePropertyValuesValidation: () => true,
         handleCreateUpdatePropertyValues: () => Promise.resolve(),
         handleProjectEntitiesFetch: () => Promise.resolve(),
-        handleTemplateChange: () => Promise.resolve(),
         handleConvert: () => Promise.resolve(),
-        handleCreateSubWorkItem: () => Promise.resolve(),
+        ...plusTemplates.context,
       }}
     >
-      {children}
+      <PlusIssueTemplateProvider value={plusTemplates.state}>{children}</PlusIssueTemplateProvider>
     </IssueModalContext.Provider>
   );
 });

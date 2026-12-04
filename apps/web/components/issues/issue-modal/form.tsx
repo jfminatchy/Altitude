@@ -46,6 +46,8 @@ import {
 // helpers
 // hooks
 import { useIssueModal } from "@/hooks/context/use-issue-modal";
+// plane-plus : modèles de tâches (voir PATCHES.md)
+import { PlusWorkItemTemplateSelect } from "@/plus/templates/issue-modal";
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
 import { useProject } from "@/hooks/store/use-project";
 import { useProjectState } from "@/hooks/store/use-project-state";
@@ -373,6 +375,8 @@ export const IssueFormRoot = observer(function IssueFormRoot(props: IssueFormPro
                     disabled={!!data?.id || !!data?.sourceIssueId || isProjectSelectionDisabled}
                     handleFormChange={handleFormChange}
                   />
+                  {/* plane-plus : créer depuis un modèle (voir PATCHES.md) */}
+                  {!data?.id && <PlusWorkItemTemplateSelect projectId={projectId} disabled={isDisabled} />}
                 </div>
               </div>
               {watch("parent_id") && selectedParentIssue && (

@@ -25,6 +25,8 @@ import { useProject } from "@/hooks/store/use-project";
 import { CommonProjectBreadcrumbs } from "@/components/breadcrumbs/common";
 import { useProjectCrumbProps } from "@/components/breadcrumbs/use-project-crumb-props";
 import { EPageStoreType, usePageStore } from "@/hooks/store";
+// plane-plus : créer une page depuis un modèle (voir PATCHES.md)
+import { PlusPageTemplateMenu } from "@/plus/templates/page-create";
 
 export const PagesListHeader = observer(function PagesListHeader() {
   // states
@@ -86,6 +88,11 @@ export const PagesListHeader = observer(function PagesListHeader() {
       </Header.LeftItem>
       {canCurrentUserCreatePage && (
         <Header.RightItem>
+          {/* plane-plus : créer une page depuis un modèle */}
+          <PlusPageTemplateMenu
+            workspaceSlug={workspaceSlug?.toString() ?? ""}
+            projectId={projectId?.toString() ?? ""}
+          />
           <Button
             variant="primary"
             size="md"
