@@ -17,7 +17,7 @@ from playwright.sync_api import sync_playwright
 
 BASE = os.environ.get("PLANE_PLUS_URL", "http://localhost:3000").rstrip("/")
 WS = os.environ.get("PLANE_PLUS_WORKSPACE", "demo")
-MORE_ACTIONS = "Plus d’actions"  # aria-label du menu « … » (fr/accessibility.json)
+MORE_ACTIONS = "Options"  # aria-label du menu « … » des cycles (common.options)
 
 
 def main(out_dir: str, state_file: str, ids_file: str) -> None:
@@ -38,19 +38,23 @@ def main(out_dir: str, state_file: str, ids_file: str) -> None:
 
         def open_cycle_menu(cycle_name: str) -> None:
             """Ouvre le menu « … » de la ligne du cycle (le bouton le plus proche du nom)."""
-            buttons = page.get_by_role("button", name=MORE_ACTIONS)
+            buttons = page.get_by_role("button", name=MORE_ACTIONS, exact=True)
+            best, best_depth = None, 99
             for i in range(buttons.count()):
                 button = buttons.nth(i)
                 if not button.is_visible():
                     continue
-                row_text = button.evaluate(
-                    "b => { let n = b; for (let k = 0; k < 8 && n; k++) { n = n.parentElement;"
-                    " if (n && n.innerText && n.innerText.trim().split('\\n').length > 1) return n.innerText; } return ''; }"
+                # Profondeur du plus proche ancêtre qui contient le nom du cycle : la ligne du cycle est la plus proche.
+                depth = button.evaluate(
+                    "(b, name) => { let n = b; for (let k = 1; k < 15 && n; k++) { n = n.parentElement;"
+                    " if (n && n.innerText && n.innerText.includes(name)) return k; } return 99; }",
+                    cycle_name,
                 )
-                if cycle_name in row_text.splitlines()[:3]:
-                    button.click()
-                    return
-            raise RuntimeError(f"menu du cycle {cycle_name} introuvable")
+                if depth < best_depth:
+                    best, best_depth = button, depth
+            if best is None:
+                raise RuntimeError(f"menu du cycle {cycle_name} introuvable")
+            best.click()
 
         cycles_url = f"{BASE}/{WS}/projects/{ids['project_app']}/cycles"
 
