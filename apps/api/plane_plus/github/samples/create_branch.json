@@ -1,0 +1,10 @@
+{
+  "ref": "web-2-page-tarifs",
+  "ref_type": "branch",
+  "master_branch": "main",
+  "description": null,
+  "pusher_type": "user",
+  "repository": {"id": 812345678, "name": "site-web", "full_name": "Acme/site-web", "private": true,
+                 "html_url": "https://github.com/Acme/site-web", "default_branch": "main"},
+  "sender": {"login": "lkhan", "id": 7654321, "type": "User"}
+}

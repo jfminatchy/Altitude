@@ -23,6 +23,8 @@ import { SettingsSidebarSectionHeading } from "@/components/settings/sidebar/sec
 import { useUserPermissions } from "@/hooks/store/user";
 // plane-plus : modèles et tâches récurrentes (voir PATCHES.md)
 import { PlusProjectSettingsNav } from "@/plus/templates/settings-nav";
+// plane-plus : règles automatiques et GitHub (lot 11, voir PATCHES.md)
+import { PlusEventsProjectSettingsNav } from "@/plus/events/settings-nav";
 // local imports
 import { PROJECT_SETTINGS_ICONS } from "./item-icon";
 
@@ -81,6 +83,8 @@ export const ProjectSettingsSidebarItemCategories = observer(function ProjectSet
       })}
       {/* plane-plus : modèles et tâches récurrentes */}
       <PlusProjectSettingsNav projectId={projectId} />
+      {/* plane-plus : règles automatiques et GitHub (lot 11) */}
+      <PlusEventsProjectSettingsNav projectId={projectId} />
     </div>
   );
 });
