@@ -191,7 +191,18 @@ Scénario de captures : `docs/plane-plus/scenarios/lot-9.py` (9 captures : formu
 
 ## Vérifications faites
 
-VERIFICATIONS
+- **71 tests** `plane_plus/tests/test_customers.py` et `test_intake.py` :
+  - services : domaines (normalisation, sous-domaines, messageries grand public refusées), création par correspondance (nom, référence externe), refus métier, notes nettoyées, propriétés de chaque type (nombre, liste, obligatoire, nom unique, fichier refusé), rattachement automatique d'une demande au client du domaine (et idempotence) ;
+  - formulaire public : page sans connexion, envoi → demande `FORMS` dans la réception (état Triage, sans auteur, champs dans la description et dans `extra`), erreurs affichées avec la saisie conservée, champ piège, envoi trop rapide, ticket faux, limitation de débit par IP (429), désactivation (formulaire, réception du projet, interrupteur général → 410), version JSON, rattachement au client ;
+  - e-mail : lecture d'un message (expéditeur, destinataires, texte, pièce jointe), une demande par message avec pièce jointe déposée (stockage simulé), **pas de doublon** sur un `Message-ID` relu, adresse dédiée, message sans projet, réception désactivée, adresse désactivée, **relève IMAP par un faux serveur en mémoire** (non lus traités puis marqués lus), boîte non configurée, réglages par l'API, origine d'une demande ;
+  - droits (administrateur, membre, invité, membre de l'espace hors projet, personne extérieure, autre espace), accès par clé d'API ;
+  - **routes compatibles SDK v1** : chaque requête du SDK reproduite (chemins, corps `model_dump`, alias `issue_ids`, paramètres) et chaque réponse validée avec les modèles pydantic du SDK recopiés à l'identique (`Customer`, `CustomerProperty`, `CustomerRequest`, `CustomerWorkItem`, `LinkCustomerWorkItemsResponse`, `CustomerPropertyValues`, réponses paginées) ; routes servies par plane-plus et pas par Plane ;
+  - tâche planifiée inscrite (idempotent) et sans effet sans configuration ; données de démonstration (idempotentes).
+- **Suite complète de Plane** avec `plane_plus.core,plane_plus.cycles,plane_plus.customers,plane_plus.intake` : 1909 passés, 208 ignorés (tests des lots non activés), aucun échec. `migrations_lockfile.txt` de Plane inchangé.
+- **Essai réel du MCP** contre un serveur d'essai du lot (conteneur de test, `runserver`, démonstration chargée, clé d'API) avec `scripts/plus_smoke.py` : outils officiels **`customer`** (`list`, `create` deux fois sans doublon, `retrieve`, `update`, `list_workitems` avec et sans `search`, `manage_workitems` lien et retrait), **`customer_property`** (`list`, `create` texte et liste, refus d'un nom en double, `get_values`), **`customer_request`** (`list`, `create` avec `workitem_ids`), **`intake`** (`list` : les demandes du formulaire et de l'e-mail) ; `plus_project` (les 10 actions ; `intake_email_poll` répond l'erreur attendue sans boîte configurée). Cet essai a révélé qu'une tâche encore dans la réception (état Triage) n'était pas liable à un client : corrigé et couvert par un test. Page publique du formulaire servie (200).
+- MCP : `uv run ruff check plane_mcp`, `ruff format --check`, `uv run pytest -q` : 1720 passés (dont conformité : 4 outils `plus_*` au plus, budget de description, README).
+- Front : `oxlint --deny-warnings plus` et `oxfmt --check plus` sans remarque ; `pnpm turbo run check:types --filter=web` : aucune erreur dans les fichiers du lot ; il reste 2 erreurs dans `apps/web/plus/wiki/home.tsx` (lot 6, déjà présentes sur la base `81268bee1f` : `toReversed` hors de la bibliothèque ES ciblée, paramètre `page` sans type), non corrigées ici.
+- Non fait : le scénario de captures n'a pas été lancé (il demande l'instance locale fusionnée `plane-plus-dev`, réservée à l'orchestrateur) ; aucun essai avec un vrai serveur IMAP.
 
 ## Limites connues
 

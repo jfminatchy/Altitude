@@ -83,7 +83,8 @@ const PropertyValue = observer(function PropertyValue(props: {
       </select>
     );
   }
-  const type = { DATETIME: "date", DECIMAL: "text", URL: "url", EMAIL: "email" }[property.property_type] ?? "text";
+  const INPUT_TYPES: Record<string, string> = { DATETIME: "date", URL: "url", EMAIL: "email" };
+  const type = INPUT_TYPES[property.property_type] ?? "text";
   return (
     <input
       className={inputClass}
@@ -339,6 +340,7 @@ export const PlusCustomersPage = observer(function PlusCustomersPage() {
   const [editing, setEditing] = useState<TPlusCustomer | null | undefined>(undefined);
   const [deleting, setDeleting] = useState<TPlusCustomer | null>(null);
   const [showProperties, setShowProperties] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   const customers = data?.results ?? [];
   const selectedId = searchParams.get("customer") ?? customers[0]?.id;
@@ -347,6 +349,7 @@ export const PlusCustomersPage = observer(function PlusCustomersPage() {
 
   const remove = async () => {
     if (!deleting) return;
+    setIsDeleting(true);
     try {
       await plusCustomerService.remove(slug, deleting.id);
       setDeleting(null);
@@ -355,6 +358,8 @@ export const PlusCustomersPage = observer(function PlusCustomersPage() {
       setToast({ type: "success", title: "Client supprimé" });
     } catch (error) {
       setToast({ type: "error", title: "Suppression impossible", message: (error as Error).message });
+    } finally {
+      setIsDeleting(false);
     }
   };
 
@@ -461,6 +466,7 @@ export const PlusCustomersPage = observer(function PlusCustomersPage() {
         isOpen={!!deleting}
         handleClose={() => setDeleting(null)}
         handleSubmit={() => void remove()}
+        isSubmitting={isDeleting}
         variant="danger"
         title="Supprimer ce client ?"
         content={`La fiche « ${deleting?.name ?? ""} », ses demandes et ses liens vers les tâches seront supprimés. Les tâches restent en place.`}
