@@ -45,6 +45,14 @@ from .models import (
 )
 
 TYPES = {key for key, _ in COLUMN_TYPES}
+# « workitem » : vocabulaire du serveur MCP (qui n'écrit jamais work_item).
+TYPE_ALIASES = {"workitem": WORK_ITEM}
+
+
+def _column_type(value):
+    return TYPE_ALIASES.get(value, value) if isinstance(value, str) else value
+
+
 CHOICE_TYPES = (SELECT, MULTI_SELECT)
 ROLE_MEMBER = 15
 
@@ -224,7 +232,7 @@ def add_column(user, database, data):
         raise PageDbError(f"Une base a au plus {MAX_COLUMNS} colonnes.")
     name = _clean_name(data.get("name"), "Le nom de la colonne")
     _check_column_name(database, name)
-    column_type = data.get("type") or TEXT
+    column_type = _column_type(data.get("type")) or TEXT
     if column_type not in TYPES:
         raise PageDbError(f"Type de colonne inconnu : « {column_type} » ({', '.join(sorted(TYPES))}).")
     options = clean_options(data.get("options") or []) if column_type in CHOICE_TYPES else []
@@ -263,7 +271,7 @@ def update_column(user, database, column, data):
         if not isinstance(data["position"], (int, float)) or isinstance(data["position"], bool):
             raise PageDbError("La position est un nombre.")
         column.position = float(data["position"])
-    new_type = data.get("type") or column.type
+    new_type = _column_type(data.get("type")) or column.type
     if new_type not in TYPES:
         raise PageDbError(f"Type de colonne inconnu : « {new_type} » ({', '.join(sorted(TYPES))}).")
     if "options" in data:

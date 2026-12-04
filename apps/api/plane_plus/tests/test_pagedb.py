@@ -266,6 +266,10 @@ class TestColumnsAndView:
             format="json",
         )
         assert renamed.data["name"] == "Remarque" and renamed.data["width"] == 240
+        alias = admin_client.post(
+            db_url(workspace, typed_db, "columns/"), {"name": "T", "type": "workitem"}, format="json"
+        )
+        assert alias.data["type"] == "work_item"  # vocabulaire du MCP
         assert admin_client.delete(db_url(workspace, typed_db, f"columns/{added.data['id']}/")).status_code == 204
 
     def test_conversion_de_type(self, create_user, workspace, typed_db):
