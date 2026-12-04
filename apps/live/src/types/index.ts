@@ -33,4 +33,6 @@ export type HocusPocusServerContext = {
   documentType: TDocumentTypes;
   workspaceSlug: string | null;
   userId: string;
+  // plane-plus : ticket d'une restauration de version demandée par l'API (lot 7, src/plus/restore.controller.ts)
+  plusRestoreToken?: string;
 };

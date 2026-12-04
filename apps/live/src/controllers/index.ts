@@ -8,5 +8,13 @@ import { CollaborationController } from "./collaboration.controller";
 import { DocumentController } from "./document.controller";
 import { HealthController } from "./health.controller";
 import { PdfExportController } from "./pdf-export.controller";
+// plane-plus : restauration d'une version de page par l'API (lot 7)
+import { PlusRestoreController } from "@/plus/restore.controller";
 
-export const CONTROLLERS = [CollaborationController, DocumentController, HealthController, PdfExportController];
+export const CONTROLLERS = [
+  CollaborationController,
+  DocumentController,
+  HealthController,
+  PdfExportController,
+  PlusRestoreController,
+];

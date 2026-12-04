@@ -8,9 +8,13 @@ import { AppError } from "@/lib/errors";
 import type { HocusPocusServerContext, TDocumentTypes } from "@/types";
 // services
 import { ProjectPageService } from "./project-page.service";
+import { PlusTicketPageService } from "@/plus/ticket-page.service";
 import { PlusWikiPageService } from "@/plus/wiki-page.service";
 
 export const getPageService = (documentType: TDocumentTypes, context: HocusPocusServerContext) => {
+  // plane-plus : restauration d'une version par l'API, avec le ticket de la restauration (lot 7)
+  if (context.plusRestoreToken) return new PlusTicketPageService(context.plusRestoreToken);
+
   if (documentType === "project_page") {
     return new ProjectPageService({
       workspaceSlug: context.workspaceSlug,
