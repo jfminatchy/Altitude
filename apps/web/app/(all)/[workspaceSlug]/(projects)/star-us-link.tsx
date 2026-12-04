@@ -11,7 +11,8 @@ import { IconButton } from "@makeplane/propel/components/icon-button";
 import { Github } from "@makeplane/propel/icons";
 import { useTranslation } from "@plane/i18n";
 
-const GITHUB_REPO_URL = "https://github.com/makeplane/plane";
+// plane-plus : dépôt d'Altitude
+const GITHUB_REPO_URL = "https://github.com/jfminatchy/Altitude";
 
 export function StarUsOnGitHubLink() {
   // plane hooks

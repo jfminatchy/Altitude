@@ -13,6 +13,15 @@
       <stop offset="0" stop-color="#38BDF8" stop-opacity="0.35"/>
       <stop offset="1" stop-color="#38BDF8" stop-opacity="0"/>
     </linearGradient>
+  
+    <linearGradient id="alt-sky" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0EA5E9"/>
+      <stop offset="1" stop-color="#4F46E5"/>
+    </linearGradient>
+    <linearGradient id="alt-rock" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#E0F2FE"/>
+      <stop offset="1" stop-color="#BAE6FD"/>
+    </linearGradient>
   </defs>
   <rect width="1280" height="320" fill="url(#sky)"/>
   <g fill="none" stroke="#7DD3FC" stroke-opacity="0.12" stroke-width="1.5">
@@ -24,10 +33,13 @@
   <path d="M760 320 L930 150 L1010 230 L1100 120 L1280 290 L1280 320 Z" fill="url(#ridge)"/>
   <path d="M1100 120 L1122 150 L1110 145 L1100 158 L1090 145 L1078 150 Z" fill="#E0F2FE" fill-opacity="0.8"/>
   <g transform="translate(96 96)">
-    <rect width="128" height="128" rx="28" fill="url(#icon)"/>
-    <path d="M14 98 L50 46 L68 70 L58 98 Z" fill="#FFFFFF" fill-opacity="0.55"/>
-    <path d="M36 98 L76 30 L116 98 Z" fill="#FFFFFF"/>
-    <path d="M60 22 h10 M65 17 v10" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
+    <rect width="128" height="128" rx="30" fill="url(#alt-sky)"/>
+  <path fill="#FFFFFF" fill-opacity="0.28" d="M74 104 L98 62 L122 104 Z"/>
+  <path fill="url(#alt-rock)" fill-rule="evenodd" d="M20 104 L64 20 L108 104 Z M46 104 L64 68 L82 104 Z"/>
+  <path fill="#FFFFFF" d="M64 20 L80.2 51 L73 46.5 L67.5 53 L61 45.5 L55 50 L47.8 51 Z"/>
+  <path d="M51 89 H77" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round"/>
+  <path d="M8 89 H18" stroke="#FFFFFF" stroke-opacity="0.55" stroke-width="4" stroke-linecap="round" stroke-dasharray="4 6"/>
+  <path fill="#FFFFFF" d="M98 14 L100.6 21.4 L108 24 L100.6 26.6 L98 34 L95.4 26.6 L88 24 L95.4 21.4 Z"/>
   </g>
   <text x="256" y="170" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="76" font-weight="800" fill="#FFFFFF" letter-spacing="-1.5">Altitude</text>
   <text x="260" y="214" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="26" font-weight="500" fill="#BAE6FD">La gestion de projet open source, sans plafond.</text>

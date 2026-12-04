@@ -292,6 +292,16 @@ Les commandes exactes sont dans [`PATCHES.md`](PATCHES.md#tests).
 
 Certaines fonctionnalités payantes n'ont volontairement pas été reprises, faute de besoin ou parce qu'elles toucheraient trop le cœur de Plane : connexion OIDC, SAML ou LDAP, rôles personnalisés, épopées, types de tâches, propriétés personnalisées, workflows d'états, intégrations GitLab et Slack, fonctions d'IA. Le détail de ces choix est dans [`docs/plane-plus/decision-fonctionnalites.md`](docs/plane-plus/decision-fonctionnalites.md).
 
+## 🎨 Logo
+
+Un « A » en forme de sommet enneigé, dont la barre est une ligne d'altitude. Fichiers dans [`docs/assets`](docs/assets) :
+
+| Variante                  | Fichiers                                           | Aperçu                                                                                          |
+| ------------------------- | -------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| Icône seule               | `altitude-icon.svg`, `altitude-icon-512.png`       | <img src="docs/assets/altitude-icon.svg" alt="Icône Altitude" width="48">                       |
+| Icône et nom, fond clair  | `altitude-logo.svg`, `altitude-logo.png`           | <img src="docs/assets/altitude-logo.svg" alt="Logo Altitude" height="40">                       |
+| Icône et nom, fond sombre | `altitude-logo-dark.svg`, `altitude-logo-dark.png` | <img src="docs/assets/altitude-logo-dark.svg" alt="Logo Altitude pour fond sombre" height="40"> |
+
 ## 📜 Licence et crédits
 
 - Altitude est distribué sous licence **[GNU AGPL v3](LICENSE.txt)**, comme Plane. Si vous proposez une instance modifiée à des utilisateurs à travers un réseau, vous devez leur donner accès à vos modifications.
