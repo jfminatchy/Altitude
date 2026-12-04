@@ -10,7 +10,10 @@
 	root * /usr/share/caddy/html
 
 	# Per-client-IP rate limiting for static asset requests
-	rate_limit {
+	# plane-plus : /assets/ (fichiers à empreinte, immuables) hors limite : au premier chargement
+	# après une mise à jour, un navigateur en demande plus de 300 par minute (erreurs 429).
+	@limited not path /assets/*
+	rate_limit @limited {
 		zone static {
 			key {client_ip}
 			events 300
