@@ -22,6 +22,24 @@ export const extendedRoutes: RouteConfigEntry[] = [
           route(":workspaceSlug/wiki", "./(all)/[workspaceSlug]/(projects)/wiki/page.tsx"),
           route(":workspaceSlug/wiki/:pageId", "./(all)/[workspaceSlug]/(projects)/wiki/[pageId]/page.tsx"),
         ]),
+        // Lot 4 : vues d'ensemble du projet et du module (dans le cadre d'un projet)
+        layout("./(all)/[workspaceSlug]/(projects)/projects/(detail)/[projectId]/layout.tsx", [
+          layout("./(all)/[workspaceSlug]/(projects)/projects/(detail)/[projectId]/overview/layout.tsx", [
+            route(
+              ":workspaceSlug/projects/:projectId/overview",
+              "./(all)/[workspaceSlug]/(projects)/projects/(detail)/[projectId]/overview/page.tsx"
+            ),
+          ]),
+          layout(
+            "./(all)/[workspaceSlug]/(projects)/projects/(detail)/[projectId]/modules/(plus-overview)/[moduleId]/overview/layout.tsx",
+            [
+              route(
+                ":workspaceSlug/projects/:projectId/modules/:moduleId/overview",
+                "./(all)/[workspaceSlug]/(projects)/projects/(detail)/[projectId]/modules/(plus-overview)/[moduleId]/overview/page.tsx"
+              ),
+            ]
+          ),
+        ]),
       ]),
       layout(`${SETTINGS}/layout.tsx`, [
         // Lot 2 : modèles de l'espace (la page affiche elle-même la barre latérale des réglages de l'espace)

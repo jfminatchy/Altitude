@@ -440,3 +440,28 @@ class TestSDK:
         assert project.cycle_view is True
         response = api_key_client.patch(url, {"epics": True}, format="json")
         assert response.status_code == 400
+
+
+# --- Données de démonstration -------------------------------------------------------------
+
+
+@pytest.mark.unit
+class TestDemo:
+    def test_demo_relancable_sans_doublon(self, workspace, create_user, project, issue):
+        from plane_plus.pilotage import demo
+
+        site = Project.objects.create(name="Site", identifier="WEB", workspace=workspace, created_by=create_user)
+        for name, group in (
+            ("Paiement par carte", "completed"),
+            ("Profil utilisateur", "started"),
+            ("Partage", "unstarted"),
+        ):
+            issue(name, group)
+        ids = demo.run(create_user, workspace, [project, site])
+        again = demo.run(create_user, workspace, [project, site])
+        assert ids == again
+        assert Milestone.objects.filter(project=project).count() == 3
+        assert StatusUpdate.objects.filter(project=project).count() == 3  # pas de cycle « Sprint 12 » ici
+        assert services.pilotage_of(site).state.name == "Planifié"
+        module = Module.objects.get(id=ids["module_id"])
+        assert services.progress(services.module_issues(module))["total"] == 3

@@ -13,6 +13,8 @@ import type { TContextMenuItem } from "@plane/blocks/context-menu";
 import { useQuickActionsFactory } from "@/components/common/quick-actions-factory";
 // plane-plus : démarrer / arrêter un cycle (voir PATCHES.md)
 import { usePlusCycleMenuItems } from "@/plus/cycles/menu-items";
+// plane-plus : vue d'ensemble et mises à jour des modules et des cycles (lot 4)
+import { usePlusCycleUpdatesMenuItems, usePlusModuleMenuItems } from "@/plus/pilotage/menu-items";
 
 // Types
 interface UseCycleMenuItemsProps {
@@ -72,6 +74,7 @@ export const useCycleMenuItems = (props: UseCycleMenuItemsProps): MenuResult => 
   const factory = useQuickActionsFactory();
   const { cycleDetails, isEditingAllowed, ...handlers } = props;
   const plus = usePlusCycleMenuItems(props);
+  const plusUpdates = usePlusCycleUpdatesMenuItems({ ...props, cycleName: props.cycleDetails?.name });
 
   const isArchived = !!cycleDetails?.archived_at;
   const isCompleted = cycleDetails?.status?.toLowerCase() === "completed";
@@ -90,12 +93,21 @@ export const useCycleMenuItems = (props: UseCycleMenuItemsProps): MenuResult => 
     factory.createDeleteMenuItem(handlers.handleDelete, isEditingAllowed && !isCompleted && !isArchived),
   ].filter((item) => item.shouldRender !== false);
 
-  return { items: [...plus.items, ...items], modals: plus.modals };
+  return {
+    items: [...plus.items, ...plusUpdates.items, ...items],
+    modals: (
+      <>
+        {plus.modals}
+        {plusUpdates.modals}
+      </>
+    ),
+  };
 };
 
 export const useModuleMenuItems = (props: UseModuleMenuItemsProps): MenuResult => {
   const factory = useQuickActionsFactory();
   const { moduleDetails, isEditingAllowed, ...handlers } = props;
+  const plus = usePlusModuleMenuItems({ ...props, moduleName: moduleDetails?.name });
 
   const isArchived = !!moduleDetails?.archived_at;
   const moduleState = moduleDetails?.status?.toLocaleLowerCase();
@@ -115,7 +127,7 @@ export const useModuleMenuItems = (props: UseModuleMenuItemsProps): MenuResult =
     factory.createDeleteMenuItem(handlers.handleDelete, isEditingAllowed && !isArchived),
   ].filter((item) => item.shouldRender !== false);
 
-  return { items, modals: null };
+  return { items: [...plus.items, ...items], modals: plus.modals };
 };
 
 export const useViewMenuItems = (props: UseViewMenuItemsProps): MenuResult => {

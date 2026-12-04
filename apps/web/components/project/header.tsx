@@ -23,6 +23,7 @@ import { useUserPermissions } from "@/hooks/store/user";
 // components
 import HeaderFilters from "./filters";
 import { ProjectSearch } from "./search-projects";
+import { PlusProjectStateFilter } from "@/plus/pilotage/project-states";
 
 export const ProjectsBaseHeader = observer(function ProjectsBaseHeader() {
   // i18n
@@ -59,6 +60,8 @@ export const ProjectsBaseHeader = observer(function ProjectsBaseHeader() {
         <div className="hidden md:flex">
           <HeaderFilters />
         </div>
+        {/* plane-plus : filtre par état de projet et gestion des états (lot 4) */}
+        {!isArchived && <PlusProjectStateFilter />}
         {isAuthorizedUser && !isArchived ? (
           <>
             <span className="hidden sm:inline-block">

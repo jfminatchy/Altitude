@@ -50,6 +50,8 @@ import { CoverImage } from "@/components/common/cover-image";
 import { DeleteProjectModal } from "./delete-project-modal";
 import { JoinProjectModal } from "./join-project-modal";
 import { ArchiveRestoreProjectModal } from "./archive-restore-modal";
+// plane-plus : état du projet (lot 4)
+import { PlusProjectStateBadge } from "@/plus/pilotage/project-states";
 
 type Props = {
   project: IProject;
@@ -317,6 +319,8 @@ export const ProjectCard = observer(function ProjectCard(props: Props) {
               <div className="flex items-center gap-1.5">
                 <p className="text-caption-md-regular text-secondary">{project.identifier}</p>
                 {project.network === 0 && <LockOutline className="size-3 shrink-0 text-icon-secondary" />}
+                {/* plane-plus : état du projet (lot 4) */}
+                <PlusProjectStateBadge projectId={project.id} />
               </div>
             </div>
             {/* lead */}

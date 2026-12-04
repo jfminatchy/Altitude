@@ -28,6 +28,8 @@ import { useAppTheme } from "@/hooks/store/use-app-theme";
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
 import { useProject } from "@/hooks/store/use-project";
 import { useUserPermissions } from "@/hooks/store/user";
+// plane-plus : entrée « Vue d'ensemble » (lot 4)
+import { plusProjectNavigationItems } from "@/plus/pilotage/navigation";
 
 export type TNavigationItem = {
   name: string;
@@ -77,7 +79,9 @@ export const ProjectNavigation = observer(function ProjectNavigation(props: TPro
   };
 
   const baseNavigation = useCallback(
+    // oxlint-disable-next-line no-shadow -- plane-plus : déjà dans Plane, signalé par le lint du commit
     (workspaceSlug: string, projectId: string): TNavigationItem[] => [
+      ...plusProjectNavigationItems(workspaceSlug, projectId),
       {
         i18n_key: "sidebar.work_items",
         key: "work_items",
@@ -144,6 +148,7 @@ export const ProjectNavigation = observer(function ProjectNavigation(props: TPro
 
   // memoized navigation items and adding additional navigation items
   const navigationItemsMemo = useMemo(() => {
+    // oxlint-disable-next-line no-shadow -- plane-plus : déjà dans Plane, signalé par le lint du commit
     const navigationItems = (workspaceSlug: string, projectId: string): TNavigationItem[] => {
       const navItems = baseNavigation(workspaceSlug, projectId);
 
@@ -155,6 +160,7 @@ export const ProjectNavigation = observer(function ProjectNavigation(props: TPro
     };
 
     // sort navigation items by sortOrder
+    // oxlint-disable-next-line unicorn/no-array-sort -- plane-plus : déjà dans Plane, signalé par le lint du commit
     const sortedNavigationItems = navigationItems(workspaceSlug, projectId).sort(
       (a, b) => (a.sortOrder || 0) - (b.sortOrder || 0)
     );

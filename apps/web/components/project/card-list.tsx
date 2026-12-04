@@ -20,6 +20,7 @@ import { useProjectFilter } from "@/hooks/store/use-project-filter";
 import { useUserPermissions } from "@/hooks/store/user";
 // local imports
 import { ProjectCard } from "./card";
+import { usePlusFilteredProjectIds } from "@/plus/pilotage/project-states";
 
 type TProjectCardListProps = {
   totalProjectIds?: string[];
@@ -44,7 +45,8 @@ export const ProjectCardList = observer(function ProjectCardList(props: TProject
 
   // derived values
   const workspaceProjectIds = totalProjectIdsProps ?? storeWorkspaceProjectIds;
-  const filteredProjectIds = filteredProjectIdsProps ?? storeFilteredProjectIds;
+  // plane-plus : filtre par état de projet (lot 4)
+  const filteredProjectIds = usePlusFilteredProjectIds(filteredProjectIdsProps ?? storeFilteredProjectIds);
 
   // permissions
   const canPerformEmptyStateActions = allowPermissions(
