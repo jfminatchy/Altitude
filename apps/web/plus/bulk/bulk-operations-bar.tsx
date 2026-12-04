@@ -96,7 +96,8 @@ export const PlusBulkOperationsBar = observer(function PlusBulkOperationsBar(pro
   const ws = workspaceSlug?.toString() ?? "";
   // store hooks
   const rootStore = useContext(StoreContext);
-  const { isSelectionActive, selectedEntityIds } = useMultipleSelectStore();
+  const { isSelectionActive, selectedEntityIds, getEntityDetailsFromEntityID, updateSelectedEntityDetails } =
+    useMultipleSelectStore();
   const storeType = useIssueStoreType();
   const { issues, issueMap } = useIssues(storeType);
   const { allowPermissions } = useUserPermissions();
@@ -145,22 +146,24 @@ export const PlusBulkOperationsBar = observer(function PlusBulkOperationsBar(pro
       );
       for (const { project, result } of responses) {
         for (const row of result.results) {
-          if (row.result === "failed") failures.push(row.detail ?? "Refusé");
-          else if (row.result === "deleted") {
-            sync.removeIssueFromList?.(row.id);
-            rootStore.issue.issues.removeIssue(row.id);
-          } else if (row.result === "archived") {
-            void sync.updateIssue?.(
-              ws,
-              project,
-              row.id,
-              { archived_at: row.issue?.archived_at } as Partial<TIssue>,
-              false
-            );
-            sync.removeIssueFromList?.(row.id);
-          } else if (row.issue) {
-            void sync.updateIssue?.(ws, project, row.id, row.issue as Partial<TIssue>, false);
+          if (row.result === "failed") {
+            failures.push(row.detail ?? "Refusé");
+            continue;
           }
+          if (row.result === "updated" || row.result === "unchanged") {
+            if (row.issue) void sync.updateIssue?.(ws, project, row.id, row.issue as Partial<TIssue>, false);
+            continue;
+          }
+          // Archivée ou supprimée : comme le magasin de Plane, mise à jour puis retrait de la liste ;
+          // elle sort aussi de la sélection.
+          if (row.result === "archived") {
+            const archived = { archived_at: row.issue?.archived_at } as Partial<TIssue>;
+            void sync.updateIssue?.(ws, project, row.id, archived, false);
+          }
+          sync.removeIssueFromList?.(row.id);
+          if (row.result === "deleted") rootStore.issue.issues.removeIssue(row.id);
+          const details = getEntityDetailsFromEntityID(row.id);
+          if (details) updateSelectedEntityDetails(details, "remove");
         }
         succeeded += result.succeeded;
       }

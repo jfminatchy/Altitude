@@ -24,6 +24,7 @@ import { dependencyGraphKey, plusBulkService } from "./service";
 
 const GAP = 10; // longueur des segments horizontaux qui sortent d'une barre ou y entrent
 const DAY = 24 * 60 * 60 * 1000;
+const POPOVER_WIDTH = 288; // w-72
 
 type Point = { x: number; y: number };
 
@@ -80,7 +81,7 @@ export const PlusGanttDependencies = observer(function PlusGanttDependencies(pro
   const timelineType = useTimeLineType();
   const { getBlockById } = useTimeLineChartStore();
   const svgRef = useRef<SVGSVGElement>(null);
-  const [selected, setSelected] = useState<{ dependency: TPlusDependency; at: Point } | null>(null);
+  const [selected, setSelected] = useState<{ dependency: TPlusDependency; at: Point; flip: boolean } | null>(null);
   const [isSaving, setIsSaving] = useState(false);
 
   const enabled = timelineType === "ISSUE" && !!ws && !!project;
@@ -247,7 +248,12 @@ export const PlusGanttDependencies = observer(function PlusGanttDependencies(pro
               className="pointer-events-auto cursor-pointer"
               onClick={(e) => {
                 const rect = svgRef.current?.getBoundingClientRect();
-                setSelected({ dependency, at: { x: e.clientX - (rect?.left ?? 0), y: e.clientY - (rect?.top ?? 0) } });
+                setSelected({
+                  dependency,
+                  at: { x: e.clientX - (rect?.left ?? 0), y: e.clientY - (rect?.top ?? 0) },
+                  // près du bord droit de la fenêtre, la bulle s'ouvre à gauche du clic
+                  flip: e.clientX + POPOVER_WIDTH + 16 > window.innerWidth,
+                });
               }}
             />
           </g>
@@ -281,7 +287,10 @@ export const PlusGanttDependencies = observer(function PlusGanttDependencies(pro
           role="dialog"
           aria-label="Dépendance"
           className="absolute z-[20] w-72 rounded-lg border border-subtle bg-surface-1 p-3 shadow-raised-200"
-          style={{ left: selected.at.x + 8, top: selected.at.y + 8 }}
+          style={{
+            left: selected.flip ? selected.at.x - POPOVER_WIDTH - 8 : selected.at.x + 8,
+            top: selected.at.y + 8,
+          }}
           data-testid="plus-dependency-popover"
         >
           <p className="text-body-sm-medium text-primary">

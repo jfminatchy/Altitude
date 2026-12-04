@@ -634,6 +634,54 @@ class TestDependances:
 
 
 @pytest.mark.unit
+class TestRoutesDuGantt:
+    """Routes du front (api/plus/bulk/) : tirer une dépendance d'une barre à l'autre, la supprimer."""
+
+    def test_creer_puis_supprimer(self, session_client, workspace, project, issues):
+        a, b, c = issues
+        url = plus(workspace, project, f"issues/{a.id}/dependencies/")
+        created = session_client.post(url, {"relation_type": "blocking", "work_item_ids": [str(b.id)]}, format="json")
+        assert created.status_code == 201, created.data
+        assert [(d["predecessor"]["id"], d["successor"]["id"]) for d in created.data["dependencies"]] == [
+            (str(a.id), str(b.id))
+        ]
+        session_client.post(
+            plus(workspace, project, f"issues/{b.id}/dependencies/"),
+            {"relation_type": "blocking", "work_item_ids": [str(c.id)]},
+            format="json",
+        )
+        loop = session_client.post(
+            plus(workspace, project, f"issues/{c.id}/dependencies/"),
+            {"relation_type": "blocking", "work_item_ids": [str(a.id)]},
+            format="json",
+        )
+        assert loop.status_code == 400 and "circulaire" in loop.data["error"]
+        twice = session_client.post(
+            plus(workspace, project, f"issues/{b.id}/dependencies/"),
+            {"relation_type": "start_before", "work_item_ids": [str(a.id)]},
+            format="json",
+        )
+        assert twice.status_code == 400 and "déjà liées (bloque)" in twice.data["error"]
+        # La relation « bloqué par » est enregistrée sur la tâche bloquée
+        assert session_client.delete(plus(workspace, project, f"issues/{b.id}/dependencies/{a.id}/")).status_code == 204
+        assert not IssueRelation.objects.filter(issue=b, related_issue=a).exists()
+
+    def test_invite_refuse(self, workspace, project, issues, add_member):
+        guest = add_member(5)
+        url = plus(workspace, project, f"issues/{issues[0].id}/dependencies/")
+        body = {"relation_type": "blocking", "work_item_ids": [str(issues[1].id)]}
+        assert client_for(guest).post(url, body, format="json").status_code == 403
+        assert client_for(guest).get(plus(workspace, project, "dependencies/")).status_code == 403
+
+    def test_tache_archivee_ou_inconnue(self, session_client, workspace, project, issues):
+        url = plus(workspace, project, f"issues/{uuid4()}/dependencies/")
+        response = session_client.post(
+            url, {"relation_type": "blocking", "work_item_ids": [str(issues[1].id)]}, format="json"
+        )
+        assert response.status_code == 404
+
+
+@pytest.mark.unit
 class TestSdk:
     """Requêtes exactes du SDK plane-sdk 0.3.3 et réponses validées par ses modèles pydantic."""
 

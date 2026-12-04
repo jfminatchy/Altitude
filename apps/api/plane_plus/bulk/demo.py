@@ -19,6 +19,14 @@ from plane.db.models import Issue, IssueRelation, Label, Module, State
 
 from . import services
 
+# Couleurs des états de Plane, posées seulement là où l'état n'en a pas (sinon les barres du Gantt sont invisibles)
+STATE_COLORS = {
+    "backlog": "#60646C",
+    "unstarted": "#60646C",
+    "started": "#F59E0B",
+    "completed": "#46A758",
+    "cancelled": "#9AA4BC",
+}
 LABELS = [("Front", "#3b82f6"), ("Back", "#10b981"), ("Demande client", "#f97316")]
 # (nom, groupe d'état, début, fin) en jours à partir d'aujourd'hui
 PLANNING = [
@@ -50,6 +58,8 @@ def _issue(project, name, group, start, end, today):
 
 def run(user, workspace, projects):
     app, site = projects[0], projects[1]
+    for group, color in STATE_COLORS.items():
+        State.objects.filter(project__in=projects, group=group, color="").update(color=color)
     for name, color in LABELS:
         Label.objects.get_or_create(project=app, name=name, defaults={"workspace": workspace, "color": color})
     module, _ = Module.objects.get_or_create(project=app, name="Paiements", defaults={"workspace": workspace})

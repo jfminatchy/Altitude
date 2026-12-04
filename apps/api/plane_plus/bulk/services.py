@@ -65,6 +65,16 @@ KINDS = {
 }
 
 
+RELATION_LABELS = {
+    "blocked_by": "bloque",
+    "start_before": "commence avant",
+    "finish_before": "finit avant",
+    "relates_to": "liées",
+    "duplicate": "doublon",
+    "implemented_by": "implémente",
+}
+
+
 class BulkError(Exception):
     """Refus métier, message en français destiné à l'utilisateur."""
 
@@ -287,9 +297,7 @@ def _check_values(issue, changes: Changes, final_lists):
     start = _parse_date(values["start_date"], "start_date") if "start_date" in values else issue.start_date
     target = _parse_date(values["target_date"], "target_date") if "target_date" in values else issue.target_date
     if start and target and start > target:
-        raise BulkError(
-            f"La date de début ({start:%d/%m/%Y}) serait après l'échéance ({target:%d/%m/%Y}) de {issue_label(issue)}."
-        )
+        raise BulkError(f"La date de début ({start:%d/%m/%Y}) serait après l'échéance ({target:%d/%m/%Y}).")
     parent_id = values.get("parent_id")
     if parent_id:
         _check_parent(issue, parent_id)
@@ -784,7 +792,8 @@ def create_dependencies(user, issue, relation_type, work_item_ids, *, origin=Non
             ):
                 continue
             raise BulkError(
-                f"{issue_label(issue)} et {issue_label(target)} sont déjà liées ({existing.relation_type})."
+                f"{issue_label(issue)} et {issue_label(target)} sont déjà liées "
+                f"({RELATION_LABELS.get(existing.relation_type, existing.relation_type)})."
             )
         if stored == "blocked_by" and _creates_cycle(issue.workspace_id, source.id, related.id):
             raise BulkError(
