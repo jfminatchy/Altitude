@@ -1,4 +1,4 @@
-# plane-plus : modifications du code de Plane
+# Altitude : modifications du code de Plane
 
 Toute ligne modifiée dans le code de Plane est listée ici. Le reste du fork vit dans des dossiers à nous :
 
@@ -14,21 +14,24 @@ Lors d'une montée de version de Plane, ce fichier est la liste exacte des endro
 | ---------------- | --------------------------------------------------- |
 | Version de Plane | v1.5.1 (`cefbcbce83`)                               |
 | Branche miroir   | `upstream-v1.5.1` (tag officiel, sans modification) |
-| Branche du fork  | `plus`                                              |
+| Branche du fork  | `main` (dépôt `jfminatchy/Altitude`)                |
 | Remote officiel  | `upstream` → https://github.com/makeplane/plane.git |
 
 ## Modifications
 
-| #   | Fichier                                                                                            | Ce qui change                                                                  | Pourquoi                                                  | Fonctionnalité   |
-| --- | -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ | --------------------------------------------------------- | ---------------- |
-| P1  | `apps/api/plane/settings/common.py`                                                                | 4 lignes après `INSTALLED_APPS` : `INSTALLED_APPS += extra_apps()`             | Activer les applications listées dans `PLANE_EXTRA_APPS`  | Socle            |
-| P2  | `apps/api/plane/urls.py`                                                                           | 3 lignes après `urlpatterns` : routes des extensions placées en tête           | Exposer `api/plus/<nom>/`                                 | Socle            |
-| P3  | `apps/api/Dockerfile.api`                                                                          | `COPY plane_plus plane_plus/`                                                  | L'image de production ne copie que `plane/`               | Socle            |
-| F1  | `apps/web/app/(all)/[workspaceSlug]/(projects)/active-cycles/page.tsx`                             | `PlusWorkspaceActiveCycles` à la place de `WorkspaceActiveCyclesUpgrade`       | La page « Cycles » de l'espace affichait un appel à payer | Lot 1 (1.1)      |
-| F2  | `apps/web/app/(all)/[workspaceSlug]/(projects)/active-cycles/header.tsx`                           | Retrait de `UpgradeBadge` (2 lignes)                                           | Plus rien à acheter sur cette page                        | Lot 1 (1.1)      |
-| F3  | `apps/web/components/common/quick-actions-helper.tsx`                                              | `useCycleMenuItems` ajoute les éléments et fenêtres de `usePlusCycleMenuItems` | Démarrer / arrêter un cycle depuis son menu « … »         | Lot 1 (1.2)      |
-| F4  | `apps/web/app/(all)/[workspaceSlug]/(settings)/settings/projects/[projectId]/automations/page.tsx` | `<PlusCycleAutomations />` sous les automatisations de Plane                   | Réglages de report et de planification                    | Lot 1 (1.3, 1.4) |
-| F5  | `apps/web/components/cycles/analytics-sidebar/root.tsx`                                            | `<PlusCycleDailyProgress />` sous l'avancement de Plane                        | Graphique jour par jour d'un cycle                        | Lot 1 (1.5)      |
+| #   | Fichier                                                                                            | Ce qui change                                                                                                                               | Pourquoi                                                                              | Fonctionnalité   |
+| --- | -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- | ---------------- |
+| P1  | `apps/api/plane/settings/common.py`                                                                | 4 lignes après `INSTALLED_APPS` : `INSTALLED_APPS += extra_apps()`                                                                          | Activer les applications listées dans `PLANE_EXTRA_APPS`                              | Socle            |
+| P2  | `apps/api/plane/urls.py`                                                                           | 3 lignes après `urlpatterns` : routes des extensions placées en tête                                                                        | Exposer `api/plus/<nom>/`                                                             | Socle            |
+| P3  | `apps/api/Dockerfile.api`                                                                          | `COPY plane_plus plane_plus/` et `ENV PLANE_EXTRA_APPS=…` (toutes les applications)                                                         | L'image de production ne copie que `plane/` ; l'image Altitude active tout par défaut | Socle            |
+| B1  | `packages/constants/src/metadata.ts`                                                               | Noms et descriptions du site : « Altitude » au lieu de « Plane »                                                                            | Nom du produit (marque de Plane)                                                      | Marque           |
+| B2  | `apps/web/app/root.tsx`                                                                            | `APP_TITLE` et `application-name` : « Altitude » ; 3 `oxlint-disable-next-line` sur des imports d'origine (sinon le hook refuse le fichier) | Titre de l'onglet et de l'application installée                                       | Marque           |
+| B3  | `README.md`                                                                                        | Remplacé par celui d'Altitude                                                                                                               | Page d'accueil du dépôt                                                               | Marque           |
+| F1  | `apps/web/app/(all)/[workspaceSlug]/(projects)/active-cycles/page.tsx`                             | `PlusWorkspaceActiveCycles` à la place de `WorkspaceActiveCyclesUpgrade`                                                                    | La page « Cycles » de l'espace affichait un appel à payer                             | Lot 1 (1.1)      |
+| F2  | `apps/web/app/(all)/[workspaceSlug]/(projects)/active-cycles/header.tsx`                           | Retrait de `UpgradeBadge` (2 lignes)                                                                                                        | Plus rien à acheter sur cette page                                                    | Lot 1 (1.1)      |
+| F3  | `apps/web/components/common/quick-actions-helper.tsx`                                              | `useCycleMenuItems` ajoute les éléments et fenêtres de `usePlusCycleMenuItems`                                                              | Démarrer / arrêter un cycle depuis son menu « … »                                     | Lot 1 (1.2)      |
+| F4  | `apps/web/app/(all)/[workspaceSlug]/(settings)/settings/projects/[projectId]/automations/page.tsx` | `<PlusCycleAutomations />` sous les automatisations de Plane                                                                                | Réglages de report et de planification                                                | Lot 1 (1.3, 1.4) |
+| F5  | `apps/web/components/cycles/analytics-sidebar/root.tsx`                                            | `<PlusCycleDailyProgress />` sous l'avancement de Plane                                                                                     | Graphique jour par jour d'un cycle                                                    | Lot 1 (1.5)      |
 
 <!-- accroches-des-lots:debut -->
 
@@ -275,9 +278,14 @@ cd apps/web && pnpm dev      # http://localhost:3000, compte demo@plane-plus.loc
 
 ## Monter de version
 
+La branche `main` est publique : on **fusionne** le tag officiel (jamais de rebase, qui réécrirait l'historique publié).
+
 ```bash
+git remote add upstream https://github.com/makeplane/plane.git   # une seule fois
 git fetch upstream --tags
-git switch -c upstream-vX.Y.Z vX.Y.Z
-git switch plus && git rebase --onto upstream-vX.Y.Z upstream-v<version actuelle>
-# mettre à jour la section « Base » ci-dessus, vérifier chaque ligne du tableau « Modifications », puis lancer les deux commandes de test
+git merge vX.Y.Z
+# conflits : uniquement sur les lignes du tableau « Modifications » ; README.md : garder le nôtre
+# mettre à jour la section « Base » ci-dessus, vérifier chaque ligne du tableau, lancer les deux commandes de test, pousser
 ```
+
+Le push sur `main` déclenche `.github/workflows/altitude-images.yml`, qui publie les images `ghcr.io/jfminatchy/altitude-*`. Un tag `vX.Y.Z` publie les mêmes images sous ce numéro. Les workflows d'origine de Plane restent dans le dossier pour limiter les conflits ; aucun ne se déclenche sur `main`.

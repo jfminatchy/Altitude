@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="320" viewBox="0 0 1280 320" role="img" aria-label="Altitude — gestion de projet open source et auto-hébergée">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0B1020"/>
+      <stop offset="0.55" stop-color="#1E1B4B"/>
+      <stop offset="1" stop-color="#0C4A6E"/>
+    </linearGradient>
+    <linearGradient id="icon" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0EA5E9"/>
+      <stop offset="1" stop-color="#4F46E5"/>
+    </linearGradient>
+    <linearGradient id="ridge" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#38BDF8" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#38BDF8" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="320" fill="url(#sky)"/>
+  <g fill="none" stroke="#7DD3FC" stroke-opacity="0.12" stroke-width="1.5">
+    <path d="M700 320 C780 250 840 210 930 170 S1100 90 1280 60"/>
+    <path d="M740 320 C820 262 880 228 960 196 S1120 122 1280 98"/>
+    <path d="M780 320 C860 276 920 246 990 222 S1140 156 1280 136"/>
+    <path d="M820 320 C900 290 960 266 1020 248 S1160 190 1280 174"/>
+  </g>
+  <path d="M760 320 L930 150 L1010 230 L1100 120 L1280 290 L1280 320 Z" fill="url(#ridge)"/>
+  <path d="M1100 120 L1122 150 L1110 145 L1100 158 L1090 145 L1078 150 Z" fill="#E0F2FE" fill-opacity="0.8"/>
+  <g transform="translate(96 96)">
+    <rect width="128" height="128" rx="28" fill="url(#icon)"/>
+    <path d="M14 98 L50 46 L68 70 L58 98 Z" fill="#FFFFFF" fill-opacity="0.55"/>
+    <path d="M36 98 L76 30 L116 98 Z" fill="#FFFFFF"/>
+    <path d="M60 22 h10 M65 17 v10" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
+  </g>
+  <text x="256" y="170" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="76" font-weight="800" fill="#FFFFFF" letter-spacing="-1.5">Altitude</text>
+  <text x="260" y="214" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="26" font-weight="500" fill="#BAE6FD">La gestion de projet open source, sans plafond.</text>
+  <text x="260" y="252" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" fill="#CBD5E1">Plane Community + 40 fonctionnalités des offres payantes · auto-hébergé · API et MCP</text>
+</svg>

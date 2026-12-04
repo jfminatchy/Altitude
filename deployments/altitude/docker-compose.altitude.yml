@@ -1,0 +1,44 @@
+# Altitude : surcouche du docker-compose officiel de Plane (deployments/cli/community/docker-compose.yml).
+#
+#   docker compose -f docker-compose.yml -f docker-compose.altitude.yml --env-file plane.env up -d
+#
+# Remplace les images de Plane par celles d'Altitude et ajoute les réglages des extensions.
+# Variables facultatives (dans plane.env) : ALTITUDE_IMAGES, ALTITUDE_RELEASE et celles listées ci-dessous.
+
+x-altitude-env: &altitude-env
+  # Serveur temps réel vu depuis l'API (restauration des versions de pages).
+  PLUS_LIVE_URL: ${PLUS_LIVE_URL:-http://live:3000/live}
+  # Bloc Draw.io de l'éditeur (vide : service public embed.diagrams.net).
+  PLUS_DRAWIO_URL: ${PLUS_DRAWIO_URL:-}
+  # Demandes entrantes par formulaire public et par e-mail (IMAP).
+  PLANE_PLUS_INTAKE_FORMS_ENABLED: ${PLANE_PLUS_INTAKE_FORMS_ENABLED:-true}
+  PLANE_PLUS_INTAKE_EMAIL_ADDRESS: ${PLANE_PLUS_INTAKE_EMAIL_ADDRESS:-}
+  PLANE_PLUS_INTAKE_IMAP_HOST: ${PLANE_PLUS_INTAKE_IMAP_HOST:-}
+  PLANE_PLUS_INTAKE_IMAP_USER: ${PLANE_PLUS_INTAKE_IMAP_USER:-}
+  PLANE_PLUS_INTAKE_IMAP_PASSWORD: ${PLANE_PLUS_INTAKE_IMAP_PASSWORD:-}
+  PLANE_PLUS_INTAKE_IMAP_SSL: ${PLANE_PLUS_INTAKE_IMAP_SSL:-true}
+  PLANE_PLUS_INTAKE_IMAP_FOLDER: ${PLANE_PLUS_INTAKE_IMAP_FOLDER:-INBOX}
+
+services:
+  web:
+    image: ${ALTITUDE_IMAGES:-ghcr.io/jfminatchy}/altitude-web:${ALTITUDE_RELEASE:-latest}
+  space:
+    image: ${ALTITUDE_IMAGES:-ghcr.io/jfminatchy}/altitude-space:${ALTITUDE_RELEASE:-latest}
+  admin:
+    image: ${ALTITUDE_IMAGES:-ghcr.io/jfminatchy}/altitude-admin:${ALTITUDE_RELEASE:-latest}
+  live:
+    image: ${ALTITUDE_IMAGES:-ghcr.io/jfminatchy}/altitude-live:${ALTITUDE_RELEASE:-latest}
+  api:
+    image: ${ALTITUDE_IMAGES:-ghcr.io/jfminatchy}/altitude-backend:${ALTITUDE_RELEASE:-latest}
+    environment: *altitude-env
+  worker:
+    image: ${ALTITUDE_IMAGES:-ghcr.io/jfminatchy}/altitude-backend:${ALTITUDE_RELEASE:-latest}
+    environment: *altitude-env
+  beat-worker:
+    image: ${ALTITUDE_IMAGES:-ghcr.io/jfminatchy}/altitude-backend:${ALTITUDE_RELEASE:-latest}
+    environment: *altitude-env
+  migrator:
+    image: ${ALTITUDE_IMAGES:-ghcr.io/jfminatchy}/altitude-backend:${ALTITUDE_RELEASE:-latest}
+    environment: *altitude-env
+  proxy:
+    image: ${ALTITUDE_IMAGES:-ghcr.io/jfminatchy}/altitude-proxy:${ALTITUDE_RELEASE:-latest}

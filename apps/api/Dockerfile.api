@@ -69,6 +69,8 @@ COPY manage.py manage.py
 COPY plane plane/
 # plane-plus : nos applications (voir PATCHES.md)
 COPY plane_plus plane_plus/
+# Altitude : toutes les extensions actives par défaut (surchargeable par l'environnement)
+ENV PLANE_EXTRA_APPS=plane_plus.core,plane_plus.cycles,plane_plus.wiki,plane_plus.editor,plane_plus.templates,plane_plus.exports,plane_plus.worklogs,plane_plus.pilotage,plane_plus.bulk,plane_plus.pagesearch,plane_plus.intake,plane_plus.customers,plane_plus.portfolio,plane_plus.pagedb,plane_plus.events,plane_plus.automations,plane_plus.github
 COPY templates templates/
 COPY package.json package.json
 
