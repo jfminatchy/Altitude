@@ -166,7 +166,7 @@ Aucun outil officiel ne couvre ces fonctionnalités (le MCP officiel n'a pas d'o
 | `github_deliveries`  | `project_id`, `repository_id`                                                                                      |
 | `github_workitem`    | `project_id`, `workitem_id`                                                                                        |
 
-Budget des descriptions `plus_*` : **19 995 / 20 000** caractères après ce lot (plafond non relevé, mais il ne reste que 5 caractères : les lots 10 et 12 devront le relever dans `tests/tools/test_conformance.py`). `cursor` est volontairement nommé `after` dans `audit_list` : le test de pagination exige qu'une action qui accepte `cursor` renvoie un `next_cursor` lu sur une réponse simulée vide ; la vraie réponse le contient bien.
+Budget des descriptions `plus_*` : **22 864 / 26 000** caractères après ce lot (plafond relevé par l'orchestrateur à la fusion des lots 10 et 12 ; actions du lot 11 placées après celles du lot 10). `cursor` est volontairement nommé `after` dans `audit_list` : le test de pagination exige qu'une action qui accepte `cursor` renvoie un `next_cursor` lu sur une réponse simulée vide ; la vraie réponse le contient bien.
 
 Essais (instance locale, `PLANE_API_KEY=… PLANE_BASE_URL=http://localhost:8000 PLANE_WORKSPACE_SLUG=demo`) :
 
@@ -206,7 +206,7 @@ Côté MCP : aucune modification d'un outil officiel ; actions ajoutées à `pla
 
 Code d'un autre lot utilisé (sans le modifier) : `plane_plus.bulk.services` (lot 5 : `update_issue`, `Changes`, `_load`) pour les actions — simple import, l'application `bulk` n'a pas besoin d'être activée ; `plane_plus.exports.registry` (lot 3) si la file d'export est activée ; `plus/templates/settings-header.tsx` (lot 2) et `plus/exports/` (lot 3) côté front.
 
-Activation : `PLANE_EXTRA_APPS=…,plane_plus.events,plane_plus.automations,plane_plus.github` (api, **worker** et beat-worker : le worker relit l'activité de Plane et exécute les automatisations), puis `migrate` (tables `plus_events`, `plus_audit_settings`, `plus_automation*`, `plus_github_*` ; tâche de purge inscrite). Le fichier `migrations_lockfile.txt` de Plane ne change pas. Ordre : après les applications des lots 1 à 9.
+Activation : `PLANE_EXTRA_APPS=…,plane_plus.events,plane_plus.automations,plane_plus.github` (api, **worker** et beat-worker : le worker relit l'activité de Plane et exécute les automatisations), puis `migrate` (tables `plus_events`, `plus_audit_settings`, `plus_automation*`, `plus_github_*` ; tâche de purge inscrite). Le fichier `migrations_lockfile.txt` de Plane ne change pas. Ordre : après les applications des lots 1 à 10 et 12 : `…,plane_plus.customers,plane_plus.portfolio,plane_plus.pagedb,plane_plus.events,plane_plus.automations,plane_plus.github`.
 
 Le lanceur `docs/plane-plus/scenarios/run_all.py` (fichier partagé, non modifié) n'a pas encore `11: "plane_plus.events"` dans `LOT_APPS` : sans elle il passe tous les identifiants réunis, ce qui marche aussi (clés `events_*`).
 
