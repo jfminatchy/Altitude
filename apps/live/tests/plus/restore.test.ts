@@ -70,16 +70,16 @@ describe("replaceDocumentBody", () => {
   });
 });
 
-describe("getPageService", () => {
-  const context = (extra: Partial<HocusPocusServerContext> = {}): HocusPocusServerContext => ({
-    projectId: null,
-    cookie: "",
-    documentType: "workspace_page",
-    workspaceSlug: "ws",
-    userId: "u",
-    ...extra,
-  });
+const context = (extra: Partial<HocusPocusServerContext> = {}): HocusPocusServerContext => ({
+  projectId: null,
+  cookie: "",
+  documentType: "workspace_page",
+  workspaceSlug: "ws",
+  userId: "u",
+  ...extra,
+});
 
+describe("getPageService", () => {
   it("utilise le ticket de la restauration, sans cookie", () => {
     const service = getPageService("project_page", context({ plusRestoreToken: "ticket" }));
     expect(service).toBeInstanceOf(PlusTicketPageService);

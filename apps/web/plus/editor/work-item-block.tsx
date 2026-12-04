@@ -64,9 +64,7 @@ function WorkItemSearch(props: { workspaceSlug: string; onPick: (item: TPlusWork
               className="flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-left hover:bg-layer-transparent-hover"
               onClick={() => onPick(item)}
             >
-              {item.state && (
-                <StateGroupIcon stateGroup={item.state.group as TStateGroups} color={item.state.color} />
-              )}
+              {item.state && <StateGroupIcon stateGroup={item.state.group as TStateGroups} color={item.state.color} />}
               <span className="shrink-0 text-caption-md-medium text-tertiary">{item.identifier}</span>
               <span className="truncate text-body-sm-regular text-primary">{item.name}</span>
             </button>
@@ -143,7 +141,11 @@ export function PlusWorkItemBlock(props: TPlusNodeViewProps<TPlusWorkItemAttribu
             })
           }
         />
-        <button type="button" className="mt-1 text-caption-md-regular text-tertiary hover:underline" onClick={deleteNode}>
+        <button
+          type="button"
+          className="mt-1 text-caption-md-regular text-tertiary hover:underline"
+          onClick={deleteNode}
+        >
           Annuler
         </button>
       </div>

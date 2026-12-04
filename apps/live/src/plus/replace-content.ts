@@ -19,7 +19,11 @@ export const replaceDocumentBody = (doc: Y.Doc, sourceUpdate: Uint8Array): void 
   const to = doc.getXmlFragment("default");
   doc.transact(() => {
     if (to.length > 0) to.delete(0, to.length);
-    const clones = from.toArray().map((node) => node.clone());
+    // Le fragment du document de l'éditeur ne contient que des éléments et du texte (pas de YXmlHook).
+    const clones = from
+      .toArray()
+      .filter((node): node is Y.XmlElement | Y.XmlText => node instanceof Y.XmlElement || node instanceof Y.XmlText)
+      .map((node) => node.clone());
     if (clones.length > 0) to.insert(0, clones);
   }, PLUS_RESTORE_ORIGIN);
   source.destroy();

@@ -9,7 +9,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import useSWR from "swr";
-import { PageIcon } from "@makeplane/propel/icons";
+import { PagesOutline } from "@makeplane/propel/icons";
 import { EntityDetailWidgetSection } from "@plane/blocks/entity-detail";
 import { getPageName } from "@plane/utils";
 import { plusEditorService } from "./service";
@@ -39,7 +39,7 @@ export function PlusWorkItemPages(props: Props) {
               href={page.url}
               className="flex items-center gap-2 rounded-md px-2 py-1.5 hover:bg-layer-transparent-hover"
             >
-              <PageIcon className="size-4 shrink-0 text-tertiary" />
+              <PagesOutline className="size-4 shrink-0 text-tertiary" />
               <span className="truncate text-body-sm-regular text-primary">{getPageName(page.name)}</span>
               <span className="ml-auto shrink-0 text-caption-md-regular text-tertiary">
                 {page.is_wiki ? "Wiki" : "Projet"}

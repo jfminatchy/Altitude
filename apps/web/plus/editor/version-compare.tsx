@@ -31,6 +31,7 @@ function DiffBlock(props: { block: TPlusVersionDiffBlock }) {
         {prefix}
         {block.segments?.map((segment, index) => (
           <span
+            // oxlint-disable-next-line react/no-array-index-key -- la position est l'identité d'un segment de diff
             key={index}
             className={cn({
               "bg-success-subtle text-success-primary": segment.op === "added",
@@ -98,7 +99,10 @@ export function PlusVersionDiff(props: { pageId: string; versionId: string }) {
               … {group.blocks.length} blocs identiques
             </button>
           ) : (
-            group.blocks.map((block, index) => <DiffBlock key={group.start + index} block={block} />)
+            group.blocks.map((block, index) => (
+              // oxlint-disable-next-line react/no-array-index-key -- la position est l'identité d'un bloc de diff
+              <DiffBlock key={group.start + index} block={block} />
+            ))
           )
         )}
       </div>

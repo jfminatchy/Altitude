@@ -93,7 +93,15 @@ function DrawioEditor(props: EditorProps) {
 
   return createPortal(
     <div className="fixed inset-0 z-[100] flex flex-col bg-surface-1" role="dialog" aria-label="Éditeur de diagramme">
-      <iframe ref={frameRef} src={src} title="Éditeur diagrams.net" className="size-full border-0" />
+      <iframe
+        ref={frameRef}
+        src={src}
+        title="Éditeur diagrams.net"
+        className="size-full border-0"
+        // diagrams.net est un autre domaine : allow-same-origin lui garde son propre stockage, sans accès à Plane.
+        // oxlint-disable-next-line react/iframe-missing-sandbox
+        sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-downloads allow-modals"
+      />
     </div>,
     document.body
   );
@@ -119,7 +127,10 @@ export function PlusDrawioBlock(props: TPlusNodeViewProps<TPlusDrawioAttributes>
     if (!attrs.diagram_id) deleteNode();
   }, [attrs.diagram_id, deleteNode]);
 
-  const handleSaved = useCallback((diagramId: string) => updateAttributes({ diagram_id: diagramId }), [updateAttributes]);
+  const handleSaved = useCallback(
+    (diagramId: string) => updateAttributes({ diagram_id: diagramId }),
+    [updateAttributes]
+  );
 
   return (
     <div

@@ -75,50 +75,50 @@ class PlusEditorService extends APIService {
     return `/api/plus/editor/workspaces/${workspaceSlug}`;
   }
 
-  private async request<T>(promise: Promise<{ data: T }>): Promise<T> {
+  private async call<T>(promise: Promise<{ data: T }>): Promise<T> {
     try {
       return (await promise).data;
     } catch (error) {
       const data = (error as { response?: { data?: { error?: string } } })?.response?.data;
-      throw new Error(data?.error ?? "Une erreur est survenue. Réessayez.");
+      throw new Error(data?.error ?? "Une erreur est survenue. Réessayez.", { cause: error });
     }
   }
 
   config(workspaceSlug: string) {
-    return this.request<{ drawio_url: string }>(this.get(`${this.base(workspaceSlug)}/config/`));
+    return this.call<{ drawio_url: string }>(this.get(`${this.base(workspaceSlug)}/config/`));
   }
 
   // 4.4 Versions
   compareVersion(workspaceSlug: string, pageId: string, versionId: string) {
-    return this.request<TPlusVersionDiff>(
+    return this.call<TPlusVersionDiff>(
       this.get(`${this.base(workspaceSlug)}/pages/${pageId}/versions/${versionId}/compare/`)
     );
   }
 
   restoreVersion(workspaceSlug: string, pageId: string, versionId: string) {
-    return this.request<TPlusVersionRestore>(
+    return this.call<TPlusVersionRestore>(
       this.post(`${this.base(workspaceSlug)}/pages/${pageId}/versions/${versionId}/restore/`, {})
     );
   }
 
   // 4.5 Tâches dans les pages
   searchWorkItems(workspaceSlug: string, search: string) {
-    return this.request<TPlusWorkItemSummary[]>(
+    return this.call<TPlusWorkItemSummary[]>(
       this.get(`${this.base(workspaceSlug)}/work-items/search/`, { params: { search } })
     );
   }
 
   workItemSummary(workspaceSlug: string, issueId: string) {
-    return this.request<TPlusWorkItemSummary>(this.get(`${this.base(workspaceSlug)}/work-items/${issueId}/summary/`));
+    return this.call<TPlusWorkItemSummary>(this.get(`${this.base(workspaceSlug)}/work-items/${issueId}/summary/`));
   }
 
   workItemPages(workspaceSlug: string, issueId: string) {
-    return this.request<TPlusLinkedPage[]>(this.get(`${this.base(workspaceSlug)}/work-items/${issueId}/pages/`));
+    return this.call<TPlusLinkedPage[]>(this.get(`${this.base(workspaceSlug)}/work-items/${issueId}/pages/`));
   }
 
   // 7.8 Diagrammes
   diagram(workspaceSlug: string, diagramId: string) {
-    return this.request<TPlusDiagram>(this.get(`${this.base(workspaceSlug)}/diagrams/${diagramId}/`));
+    return this.call<TPlusDiagram>(this.get(`${this.base(workspaceSlug)}/diagrams/${diagramId}/`));
   }
 
   saveDiagram(
@@ -126,7 +126,7 @@ class PlusEditorService extends APIService {
     pageId: string,
     data: { xml: string; svg: string; title?: string; previous_id?: string | null }
   ) {
-    return this.request<TPlusDiagram>(this.post(`${this.base(workspaceSlug)}/pages/${pageId}/diagrams/`, data));
+    return this.call<TPlusDiagram>(this.post(`${this.base(workspaceSlug)}/pages/${pageId}/diagrams/`, data));
   }
 
   diagramImageUrl(workspaceSlug: string, diagramId: string) {
