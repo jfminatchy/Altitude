@@ -18,6 +18,8 @@ import { usePlatformOS } from "@/hooks/use-platform-os";
 // plane web hooks
 import type { EPageStoreType } from "@/hooks/store";
 import { usePage } from "@/hooks/store";
+// plane-plus : sous-pages sous chaque page de la liste (lot 6, voir PATCHES.md)
+import { PlusProjectSubPages } from "@/plus/wiki/project-subpages";
 
 type TPageListBlock = {
   pageId: string;
@@ -40,22 +42,25 @@ export const PageListBlock = observer(function PageListBlock(props: TPageListBlo
   const { name, logo_props, getRedirectionLink } = page;
 
   return (
-    <ListItem
-      prependTitleElement={
-        <span className="grid size-6 shrink-0 place-items-center">
-          {logo_props?.in_use ? (
-            <Logo logo={logo_props} size={16} type="lucide" />
-          ) : (
-            <PagesOutline className="size-4 text-tertiary" />
-          )}
-        </span>
-      }
-      title={getPageName(name)}
-      leftElementClassName="gap-2"
-      itemLink={getRedirectionLink()}
-      actionableItems={<BlockItemAction page={page} parentRef={parentRef} storeType={storeType} />}
-      isMobile={isMobile}
-      parentRef={parentRef}
-    />
+    <>
+      <ListItem
+        prependTitleElement={
+          <span className="grid size-6 shrink-0 place-items-center">
+            {logo_props?.in_use ? (
+              <Logo logo={logo_props} size={16} type="lucide" />
+            ) : (
+              <PagesOutline className="size-4 text-tertiary" />
+            )}
+          </span>
+        }
+        title={getPageName(name)}
+        leftElementClassName="gap-2"
+        itemLink={getRedirectionLink()}
+        actionableItems={<BlockItemAction page={page} parentRef={parentRef} storeType={storeType} />}
+        isMobile={isMobile}
+        parentRef={parentRef}
+      />
+      <PlusProjectSubPages pageId={pageId} />
+    </>
   );
 });

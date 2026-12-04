@@ -5,5 +5,19 @@
  */
 
 import type { RouteConfigEntry } from "@react-router/dev/routes";
+import { layout, route } from "@react-router/dev/routes";
 
-export const extendedRoutes: RouteConfigEntry[] = [];
+// plane-plus : wiki de l'espace de travail (lot 6, voir PATCHES.md). Les layouts parents sont ceux
+// de app/routes/core.ts : mergeRoutes y ajoute les routes du wiki.
+export const extendedRoutes: RouteConfigEntry[] = [
+  layout("./(all)/layout.tsx", [
+    layout("./(all)/[workspaceSlug]/layout.tsx", [
+      layout("./(all)/[workspaceSlug]/(projects)/layout.tsx", [
+        layout("./(all)/[workspaceSlug]/(projects)/wiki/layout.tsx", [
+          route(":workspaceSlug/wiki", "./(all)/[workspaceSlug]/(projects)/wiki/page.tsx"),
+          route(":workspaceSlug/wiki/:pageId", "./(all)/[workspaceSlug]/(projects)/wiki/[pageId]/page.tsx"),
+        ]),
+      ]),
+    ]),
+  ]),
+];
