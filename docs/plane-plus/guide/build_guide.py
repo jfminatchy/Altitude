@@ -32,6 +32,9 @@ LOT_TITLES = {
     7: "Éditeur de pages",
     8: "Recherche et statistiques des pages",
     9: "Demandes entrantes et clients",
+    10: "Portefeuille",
+    11: "Événements",
+    12: "Bases de données dans les pages",
 }
 # Sections reprises de chaque fiche, dans cet ordre (début du titre « ## … »).
 SECTIONS = [
@@ -56,14 +59,19 @@ ACTIVATION_ORDER = [
     "plane_plus.pagesearch",
     "plane_plus.intake",
     "plane_plus.customers",
+    "plane_plus.portfolio",
+    "plane_plus.pagedb",
+    "plane_plus.events",
+    "plane_plus.automations",
+    "plane_plus.github",
 ]
 # Bilan des vérifications affiché dans la mise en route (mis à jour à chaque génération du guide).
 CHECKS = [
-    ("Suite complète de Plane avec toutes les extensions", "2 284 tests réussis, aucun échec"),
-    ("Tests du serveur MCP plane-plus", "1 830 tests réussis"),
+    ("Suite complète de Plane avec les 17 applications plane-plus activées", "2 423 tests réussis, aucun échec"),
+    ("Tests du serveur MCP plane-plus", "1 979 tests réussis"),
     ("Vérification des types du front et du serveur temps réel", "sans erreur"),
-    ("Scénarios d'interface sur l'instance fusionnée (interface en français)", "9 lots sur 9, 67 captures"),
-    ("Essai réel du MCP sur l'instance fusionnée", "11 appels sur 11 (outils plane-plus et officiels)"),
+    ("Scénarios d'interface sur l'instance fusionnée (interface en français)", "12 lots sur 12, 90 captures"),
+    ("Essai réel du MCP sur l'instance fusionnée", "15 appels sur 15 (outils plane-plus et officiels)"),
 ]
 
 CSS = """
@@ -129,6 +137,13 @@ def chapter(lot: int, fiche: Path, shots: Path, out_images: Path, figure_no: lis
     captions_file = shots / f"lot-{lot}" / "captions.json"
     if captions_file.exists():
         captures = json.loads(captions_file.read_text(encoding="utf-8"))
+
+    # Fiche découpée par fonctionnalité (« 6.10 Journal d'audit », « Le flux d'événements »…) au lieu
+    # d'une section « Ce que fait… » : ces sections forment ensemble « Ce que vous pouvez faire ».
+    if not any(k.startswith("Ce que fait") for k in found):
+        features = [k for k in found if re.match(r"^(\d+\.\d+ |Le flux)", k)]
+        if features:
+            found["Ce que fait"] = "\n".join(f"### {k}\n{found[k]}" for k in features)
 
     for prefix, title in SECTIONS:
         key = next((k for k in found if k.startswith(prefix)), None)

@@ -165,6 +165,53 @@ Points d'accroche « version payante » cherchés dans le front : Plane v1.5.1 n
 
 Activation : `PLANE_EXTRA_APPS=…,plane_plus.customers,plane_plus.intake` (api, worker, beat-worker), puis `migrate`. Variables e-mail : voir « Configuration de la boîte e-mail ».
 
+#### Lot 10 — `lot-10-portefeuille.md`
+
+| Fichier                                                        | Ce qui change                                                                                                                                                                                                                                       | Pourquoi                                                                                      |
+| -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `apps/web/app/routes/extended.ts`                              | Bloc « Lot 10 » : mise en page `plus/portfolio/route/layout.tsx` et 8 routes `:workspaceSlug/teams[/:teamId]`, `initiatives[/:initiativeId]`, `dashboards[/:dashboardId]`, `releases[/:releaseId]` (fichiers dans `apps/web/plus/portfolio/route/`) | Pages du portefeuille ; point d'extension des routes prévu par Plane (`mergeRoutes`)          |
+| `apps/web/components/workspace/sidebar/sidebar-menu-items.tsx` | `<PlusSidebarPortfolioItems />` après l'entrée « Clients » du lot 9 (1 ligne + import)                                                                                                                                                              | Entrées « Équipes », « Initiatives », « Tableaux de bord », « Versions » de la section Espace |
+
+Côté serveur : aucune (application `plane_plus.portfolio`, routes `api/plus/portfolio/` et `public_urls.py` du socle). `migrations_lockfile.txt` de Plane inchangé.
+
+**Points d'accroche « version payante » cherchés** : Plane v1.5.1 CE ne laisse ni écran d'appel à payer, ni fichier `extended`, ni menu pour les équipes, initiatives, tableaux de bord ou versions (seulement les icônes `TeamspacesOutline`, `InitiativeOutline`, `DashboardsOutline`, `ReleasesOutline` de propel, réutilisées). Les routes passent par `extended.ts`, l'entrée de menu par une ligne dans la barre latérale.
+
+Activation : `PLANE_EXTRA_APPS=…,plane_plus.customers,plane_plus.portfolio` (api ; pas de tâche planifiée), puis `migrate`. `plane_plus.worklogs` et `plane_plus.pilotage` sont facultatifs : sans eux, les widgets « Temps passé » et « Mises à jour des projets » sont indisponibles (`available: false`).
+
+#### Lot 11 — `lot-11-evenements.md`
+
+| Fichier                                                              | Ce qui change                                                                                                                                                      | Pourquoi                                                                                                      |
+| -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------- |
+| `apps/web/app/routes/extended.ts`                                    | Routes `:workspaceSlug/settings/audit` (`plus/events/audit-page.tsx`), `…/settings/projects/:projectId/rules` et `…/github` (dans le cadre des réglages du projet) | Pages « Journal d'audit », « Règles automatiques », « GitHub » ; point d'extension des routes prévu par Plane |
+| `apps/web/components/settings/workspace/sidebar/item-categories.tsx` | `<PlusEventsWorkspaceSettingsNav />` après celui du lot 2 (1 ligne + import)                                                                                       | Entrée « Journal d'audit » (section « Sécurité »), administrateurs seulement                                  |
+| `apps/web/components/settings/project/sidebar/item-categories.tsx`   | `<PlusEventsProjectSettingsNav projectId={projectId} />` après celui du lot 2 (1 ligne + import)                                                                   | Section « Automatisation et intégrations » : « Règles automatiques », « GitHub »                              |
+| `apps/web/components/issues/issue-detail/sidebar-sections.tsx`       | `<PlusIssueGithub />` après la propriété « Clients » du lot 9 (1 ligne + import)                                                                                   | Propriété « GitHub » du détail d'une tâche (page et aperçu)                                                   |
+
+Côté serveur : **aucune** (signaux Django et signaux Celery dans nos applications, routes `api/plus/…` et `public_urls.py` du socle). La page « Journal d'audit » affiche elle-même la barre latérale des réglages de l'espace, comme la page « Modèles » du lot 2 (le cadre des réglages de l'espace filtre ses pages sur une liste fixe).
+
+Point d'accroche « version payante » cherché : Plane v1.5.1 ne laisse ni écran ni fichier `extended` pour l'audit, les automatisations ou GitHub (l'ancien modèle `integration` de Plane et ses écrans `components/integration/github` ne sont plus branchés). Le front de Plane garde ses deux réglages d'automatisation (archivage, fermeture) ; nos règles ont leur propre page.
+
+Côté MCP : aucune modification d'un outil officiel ; actions ajoutées à `plane_mcp/plus/plus_project.py` ; ligne `plus_project` de `plane_mcp/plus/README.md`. `plane_mcp/plus/__init__.py` inchangé.
+
+Code d'un autre lot utilisé (sans le modifier) : `plane_plus.bulk.services` (lot 5 : `update_issue`, `Changes`, `_load`) pour les actions — simple import, l'application `bulk` n'a pas besoin d'être activée ; `plane_plus.exports.registry` (lot 3) si la file d'export est activée ; `plus/templates/settings-header.tsx` (lot 2) et `plus/exports/` (lot 3) côté front.
+
+Activation : `PLANE_EXTRA_APPS=…,plane_plus.events,plane_plus.automations,plane_plus.github` (api, **worker** et beat-worker : le worker relit l'activité de Plane et exécute les automatisations), puis `migrate` (tables `plus_events`, `plus_audit_settings`, `plus_automation*`, `plus_github_*` ; tâche de purge inscrite). Le fichier `migrations_lockfile.txt` de Plane ne change pas. Ordre : après les applications des lots 1 à 10 et 12 : `…,plane_plus.customers,plane_plus.portfolio,plane_plus.pagedb,plane_plus.events,plane_plus.automations,plane_plus.github`.
+
+Le lanceur `docs/plane-plus/scenarios/run_all.py` (fichier partagé, non modifié) n'a pas encore `11: "plane_plus.events"` dans `LOT_APPS` : sans elle il passe tous les identifiants réunis, ce qui marche aussi (clés `events_*`).
+
+#### Lot 12 — `lot-12-bases.md`
+
+| Fichier                                                | Ce qui change                                                                                                                                                          | Pourquoi                                                                                                                     |
+| ------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `packages/editor/src/extensions/core-without-props.ts` | La ligne du lot 7 (`PlusDrawioExtensionConfig`) devient `...PlusDocumentExtensionConfigs` (import depuis `@/plus/configs`) dans `DocumentEditorExtensionsWithoutProps` | 4.13 : le serveur temps réel garde les bases (conversion HTML ↔ Yjs) ; les prochains blocs s'ajoutent dans `plus/configs.ts` |
+| `packages/editor/src/types/editor-extended.ts`         | `TExtendedEditorCommands = "plus-drawio" \| "plus-database"` (point d'extension de Plane)                                                                              | 4.13 : clé de la commande « / »                                                                                              |
+
+Fichiers plane-plus d'autres lots modifiés (pas du code de Plane) : `packages/editor/src/plus/extensions.tsx`, `registry.ts`, `index.ts` (lot 7 : bloc, commande « / », export des types), `apps/web/plus/editor/register.ts` (lot 7 : rendu `database`). Côté serveur : aucune accroche (application `plane_plus.pagedb`, routes `api/plus/pagedb/`). Serveur temps réel : aucune modification (il lit le schéma compilé de `@plane/editor`) ; test ajouté `apps/live/tests/plus/database-block.test.ts`.
+
+**Après toute modification de `packages/editor`** : `pnpm turbo run build --filter=@plane/editor` avant d'essayer le front ou le serveur temps réel (sinon ce dernier retire les blocs `database-component` inconnus des documents).
+
+`PLANE_EXTRA_APPS` doit contenir `plane_plus.wiki` **et** `plane_plus.pagedb` (API ; pas de tâche planifiée) ; l'application refuse de démarrer sans `plane_plus.wiki`. À placer à la fin de la liste de `PATCHES.md` : `…,plane_plus.intake,plane_plus.customers,plane_plus.pagedb`, puis `migrate`.
+
 Liste exacte des fichiers de Plane modifiés ou ajoutés (à vérifier à chaque montée de version) :
 
 ```bash
@@ -186,7 +233,7 @@ git diff --name-status upstream-v1.5.1 plus -- . ':!apps/api/plane_plus' ':!apps
 
 ```bash
 # Dans apps/api/.env (ou les variables du conteneur api, worker et beat-worker)
-PLANE_EXTRA_APPS=plane_plus.core,plane_plus.cycles,plane_plus.wiki,plane_plus.editor,plane_plus.templates,plane_plus.exports,plane_plus.worklogs,plane_plus.pilotage,plane_plus.bulk,plane_plus.pagesearch,plane_plus.intake,plane_plus.customers
+PLANE_EXTRA_APPS=plane_plus.core,plane_plus.cycles,plane_plus.wiki,plane_plus.editor,plane_plus.templates,plane_plus.exports,plane_plus.worklogs,plane_plus.pilotage,plane_plus.bulk,plane_plus.pagesearch,plane_plus.intake,plane_plus.customers,plane_plus.portfolio,plane_plus.pagedb,plane_plus.events,plane_plus.automations,plane_plus.github
 ```
 
 **Le front affiche toujours nos écrans** : il suppose que les extensions correspondantes sont activées côté serveur. Une instance qui n'active pas `plane_plus.cycles` doit donc utiliser une image du front sans le lot 1.
@@ -201,10 +248,10 @@ Une valeur inconnue ou hors `plane_plus.*` fait échouer le démarrage. C'est vo
 cp apps/api/.env.example apps/api/.env   # une seule fois
 # Tests de plane-plus
 docker compose -f docker-compose-test.yml -p plane-plus-test run --rm --build \
-  -e PLANE_EXTRA_APPS=plane_plus.core,plane_plus.cycles,plane_plus.wiki,plane_plus.editor,plane_plus.templates,plane_plus.exports,plane_plus.worklogs,plane_plus.pilotage,plane_plus.bulk,plane_plus.pagesearch,plane_plus.intake,plane_plus.customers api-tests python -m pytest plane_plus -p no:cacheprovider
+  -e PLANE_EXTRA_APPS=plane_plus.core,plane_plus.cycles,plane_plus.wiki,plane_plus.editor,plane_plus.templates,plane_plus.exports,plane_plus.worklogs,plane_plus.pilotage,plane_plus.bulk,plane_plus.pagesearch,plane_plus.intake,plane_plus.customers,plane_plus.portfolio,plane_plus.pagedb,plane_plus.events,plane_plus.automations,plane_plus.github api-tests python -m pytest plane_plus -p no:cacheprovider
 # Suite complète de Plane, extensions activées (sans -n : la collecte de Plane n'est pas stable sous xdist)
 docker compose -f docker-compose-test.yml -p plane-plus-test run --rm \
-  -e PLANE_EXTRA_APPS=plane_plus.core,plane_plus.cycles,plane_plus.wiki,plane_plus.editor,plane_plus.templates,plane_plus.exports,plane_plus.worklogs,plane_plus.pilotage,plane_plus.bulk,plane_plus.pagesearch,plane_plus.intake,plane_plus.customers api-tests python -m pytest -p no:cacheprovider -q
+  -e PLANE_EXTRA_APPS=plane_plus.core,plane_plus.cycles,plane_plus.wiki,plane_plus.editor,plane_plus.templates,plane_plus.exports,plane_plus.worklogs,plane_plus.pilotage,plane_plus.bulk,plane_plus.pagesearch,plane_plus.intake,plane_plus.customers,plane_plus.portfolio,plane_plus.pagedb,plane_plus.events,plane_plus.automations,plane_plus.github api-tests python -m pytest -p no:cacheprovider -q
 docker compose -f docker-compose-test.yml -p plane-plus-test down -v
 ```
 
@@ -220,7 +267,7 @@ cd apps/web && pnpm exec oxlint plus && pnpm exec oxfmt --check plus
 
 ```bash
 cp .env.example .env && cp apps/web/.env.example apps/web/.env
-# apps/api/.env : ajouter SECRET_KEY="<50 caractères>" et PLANE_EXTRA_APPS=plane_plus.core,plane_plus.cycles,plane_plus.wiki,plane_plus.editor,plane_plus.templates,plane_plus.exports,plane_plus.worklogs,plane_plus.pilotage,plane_plus.bulk,plane_plus.pagesearch,plane_plus.intake,plane_plus.customers
+# apps/api/.env : ajouter SECRET_KEY="<50 caractères>" et PLANE_EXTRA_APPS=plane_plus.core,plane_plus.cycles,plane_plus.wiki,plane_plus.editor,plane_plus.templates,plane_plus.exports,plane_plus.worklogs,plane_plus.pilotage,plane_plus.bulk,plane_plus.pagesearch,plane_plus.intake,plane_plus.customers,plane_plus.portfolio,plane_plus.pagedb,plane_plus.events,plane_plus.automations,plane_plus.github
 docker compose -f docker-compose-local.yml -p plane-plus-dev up -d --build
 docker compose -f docker-compose-local.yml -p plane-plus-dev exec api   python manage.py shell -c "from plane_plus.seed_demo import run; run()"
 cd apps/web && pnpm dev      # http://localhost:3000, compte demo@plane-plus.local / DemoPlanePlus2026!
