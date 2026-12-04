@@ -1,6 +1,6 @@
 # Lot 2 : modèles et récurrence
 
-Fait le 03/12/2026 sur la branche `lot-2` (Plane v1.5.1). Application serveur `plane_plus.templates`, front dans `apps/web/plus/templates/`, outil MCP `plus_template`.
+Fait le 03/12/2026 sur la branche `lot-2` (Plane v1.5.1). Application serveur `plane_plus.templates`, front dans `apps/web/plus/templates/`, actions MCP dans l'outil regroupé `plus_work`.
 
 Un seul moteur : **instantané → création**. Un modèle contient un `template_data` ; le même code crée la tâche, la page ou le projet, que la demande vienne du front, de l'API, du MCP ou de la tâche planifiée des récurrences.
 
@@ -79,7 +79,7 @@ Plane open source ne sert aucun de ces chemins.
 
 Exemple (création v2) : `{"name": "Bogue", "template_data": {"name": "Bogue :", "priority": "high", "state": "En cours"}}`. Liste v2 : `?per_page=`, `?offset=`, `?order_by=name|-name|created_at|…`, `?is_published=true|false`.
 
-### Routes `api/plus/templates/` (front, API, outil `plus_template`)
+### Routes `api/plus/templates/` (front, API, outil `plus_work`)
 
 | Méthode            | Chemin (préfixe `api/plus/templates/workspaces/{slug}/`)        | Rôle                                                                                                                                       | Droits                                     |
 | ------------------ | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------ | ---------------------------------------------------------- | ------------------------------------------ |
@@ -101,7 +101,7 @@ Exemple de récurrence : `{"frequency": "weekly", "weekdays": [0, 3], "interval"
 ## MCP
 
 - **Gérer les modèles** (lister, créer, modifier, supprimer ; tâches, pages, projets) : outil officiel **`template`**, sans modification. Essayé contre le serveur de la branche (création dans un projet et dans l'espace, fusion de `template_data`, liste large, suppression).
-- **Le reste** : outil **`plus_template`** (`plane_mcp/plus/templates.py`), actions `list`, `use` (tâche ou page depuis un modèle), `create_project`, `save_workitem`, `save_page`, `save_project`, `list_recurrences`, `create_recurrence`, `update_recurrence`, `delete_recurrence`. Vocabulaire du MCP : `kind` vaut `workitem`, `page` ou `project`.
+- **Le reste** : actions du lot 2 dans l'outil regroupé **`plus_work`** (`plane_mcp/plus/plus_work.py`, outil des tâches partagé avec les lots 3 et 5) : `template_list`, `template_use` (tâche ou page depuis un modèle), `project_from_template`, `template_save_workitem`, `template_save_page`, `template_save_project`, `recurring_list`, `recurring_create`, `recurring_update`, `recurring_delete`. Vocabulaire du MCP : `kind` vaut `workitem`, `page` ou `project`. `uv run pytest -q` du MCP passe entièrement (1631 tests).
 
 Commandes d'essai (instance locale fusionnée, clé d'API du compte de démonstration) :
 
@@ -111,14 +111,15 @@ export PLANE_API_KEY=<clé> PLANE_BASE_URL=http://localhost:8000 PLANE_WORKSPACE
 P=<id du projet APP>   # « templates_project_id » de ids.json
 uv run python scripts/plus_smoke.py template '{"action": "list", "kind": "workitem"}'
 uv run python scripts/plus_smoke.py template '{"action": "create", "kind": "workitem", "project_id": "'$P'", "name": "Essai MCP", "template_data": "{\"name\": \"Spec\", \"priority\": \"medium\"}"}'
-uv run python scripts/plus_smoke.py plus_template '{"action": "list", "project_id": "'$P'"}'
-uv run python scripts/plus_smoke.py plus_template '{"action": "use", "template_id": "<templates_bug_template_id>", "project_id": "'$P'", "name": "Essai depuis le MCP"}'
-uv run python scripts/plus_smoke.py plus_template '{"action": "create_project", "template_id": "<templates_project_template_id>", "name": "Projet MCP", "identifier": "PMCP"}'
-uv run python scripts/plus_smoke.py plus_template '{"action": "save_project", "project_id": "'$P'", "name": "Copie de APP"}'
-uv run python scripts/plus_smoke.py plus_template '{"action": "create_recurrence", "project_id": "'$P'", "frequency": "weekly", "weekdays": [0, 3], "start_date": "2027-01-04", "template_data": "{\"name\": \"Sauvegarde {date}\"}"}'
-uv run python scripts/plus_smoke.py plus_template '{"action": "list_recurrences", "project_id": "'$P'"}'
-uv run python scripts/plus_smoke.py plus_template '{"action": "update_recurrence", "project_id": "'$P'", "recurrence_id": "<id>", "is_active": false}'
-uv run python scripts/plus_smoke.py plus_template '{"action": "delete_recurrence", "project_id": "'$P'", "recurrence_id": "<id>"}'
+uv run python scripts/plus_smoke.py plus_work '{"action": "template_list", "project_id": "'$P'"}'
+uv run python scripts/plus_smoke.py plus_work '{"action": "template_use", "template_id": "<templates_bug_template_id>", "project_id": "'$P'", "name": "Essai depuis le MCP"}'
+uv run python scripts/plus_smoke.py plus_work '{"action": "project_from_template", "template_id": "<templates_project_template_id>", "name": "Projet MCP", "identifier": "PMCP"}'
+uv run python scripts/plus_smoke.py plus_work '{"action": "template_save_workitem", "project_id": "'$P'", "workitem_id": "<id d une tâche>"}'
+uv run python scripts/plus_smoke.py plus_work '{"action": "template_save_project", "project_id": "'$P'", "name": "Copie de APP"}'
+uv run python scripts/plus_smoke.py plus_work '{"action": "recurring_create", "project_id": "'$P'", "frequency": "weekly", "weekdays": [0, 3], "start_date": "2027-01-04", "template_data": "{\"name\": \"Sauvegarde {date}\"}"}'
+uv run python scripts/plus_smoke.py plus_work '{"action": "recurring_list", "project_id": "'$P'"}'
+uv run python scripts/plus_smoke.py plus_work '{"action": "recurring_update", "project_id": "'$P'", "recurrence_id": "<id>", "is_active": false}'
+uv run python scripts/plus_smoke.py plus_work '{"action": "recurring_delete", "project_id": "'$P'", "recurrence_id": "<id>"}'
 ```
 
 Le SDK lui-même (v1 et v2, y compris `use`) a été essayé contre le serveur de la branche : `client.v2.workspaces.projects.work_item_templates.create/list/iterate/retrieve/update/use/delete`, `client.v2.workspaces.work_item_templates`, `client.project_templates.*`, `client.workspace_templates.*`.
@@ -139,7 +140,7 @@ Le SDK lui-même (v1 et v2, y compris `use`) a été essayé contre le serveur d
 
 Côté serveur : aucune (application `plane_plus.templates`, routes `api/plus/templates/` et `public_urls.py`).
 
-Côté MCP : aucune modification d'un outil officiel ; `plane_mcp/plus/__init__.py` : une ligne d'import et `templates` ajouté à `PLUS_RESOURCES`.
+Côté MCP : aucune modification d'un outil officiel ; `plane_mcp/plus/__init__.py` : `plus_work` ajouté à la ligne d'import et à `PLUS_RESOURCES` ; ligne `plus_work` dans `plane_mcp/plus/README.md`.
 
 Activation : `PLANE_EXTRA_APPS=plane_plus.core,plane_plus.cycles,plane_plus.templates` (api, worker, beat-worker), puis `migrate`.
 
@@ -164,8 +165,8 @@ Scénario de captures : `docs/plane-plus/scenarios/lot-2.py` (9 captures ; ne mo
 
 ## Vérifications faites
 
-- 67 tests `plane_plus/tests/test_templates.py` (calendrier, moteur, récurrences, API, droits admin / membre / invité / non-membre / autre espace, clé d'API, requêtes exactes du SDK v1 et v2 validées avec ses modèles pydantic, données de démonstration) ; 116 tests `plane_plus` en tout ; suite complète de Plane avec l'extension activée.
-- SDK `plane-sdk` 0.3.3 et outil MCP officiel `template` essayés contre un serveur lancé depuis la branche ; outil `plus_template` essayé action par action (création de page et de projet depuis un modèle, récurrence créée, listée, mise en pause, supprimée, projet enregistré comme modèle).
+- 69 tests `plane_plus/tests/test_templates.py` (calendrier, moteur, récurrences, API, droits admin / membre / invité / non-membre / autre espace, clé d'API, requêtes exactes du SDK v1 et v2 validées avec ses modèles pydantic, données de démonstration) ; 117 tests `plane_plus` en tout ; suite complète de Plane avec l'extension activée.
+- SDK `plane-sdk` 0.3.3 et outil MCP officiel `template` essayés contre un serveur lancé depuis la branche ; actions de `plus_work` essayées une par une (création de page et de projet depuis un modèle, récurrence créée, listée, mise en pause, supprimée, projet enregistré comme modèle).
 - Front : `check:types`, `oxlint plus`, `oxfmt --check plus`.
 - Essai dans le navigateur, front de la branche (`react-router dev`) sur un serveur de la branche chargé avec `seed_demo` et `demo.run` : le scénario de captures passe en entier (9 captures) ; tâche créée depuis « Rapport d'anomalie » par la fenêtre de Plane avec ses 3 sous-tâches ; « Enregistrer comme modèle » et « Répéter cette tâche » depuis le menu d'une tâche ; page créée depuis un modèle et ouverte ; projet « Client Dupont » créé depuis « Projet client » (l'étape suivante de Plane affiche les fonctions du modèle). Aucune erreur JavaScript propre au lot (les erreurs d'hydratation du mode développement apparaissent aussi sur les pages de Plane seules).
 
@@ -176,4 +177,4 @@ Scénario de captures : `docs/plane-plus/scenarios/lot-2.py` (9 captures ; ne mo
 - **Pas de propriétés personnalisées ni de types de tâches** dans les modèles : Plane open source n'en a pas (`type` et `properties` du SDK sont conservés tels quels mais ignorés).
 - **Modèle de projet : pas d'estimations, de vues ni de membres** (seuls le créateur et le chef de projet sont ajoutés, comme dans Plane).
 - **Le front ne vérifie pas que l'extension est activée côté serveur** (voir `PATCHES.md`).
-- **MCP** : `tests/tools/test_dispatch.py` échoue pour les actions de `plus_template` comme pour celles de `plus_cycle` (ces outils appellent `api/plus/…` et non le SDK que le test simule) ; `ruff check` signale une ligne trop longue dans `plane_mcp/plus/cycles.py` (lot 1). Rien de neuf par rapport à la base de la branche.
+- **MCP** : `ruff check plane_mcp` et `pytest -q` passent entièrement après le rebase sur `plus`.
