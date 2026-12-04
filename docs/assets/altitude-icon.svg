@@ -1,19 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-label="Altitude">
   <defs>
-    <linearGradient id="alt-sky" x1="0" y1="0" x2="1" y2="1">
+    <linearGradient id="alt-a" x1="0" y1="0" x2="0.6" y2="1">
       <stop offset="0" stop-color="#0EA5E9"/>
       <stop offset="1" stop-color="#4F46E5"/>
     </linearGradient>
-    <linearGradient id="alt-rock" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#E0F2FE"/>
-      <stop offset="1" stop-color="#BAE6FD"/>
-    </linearGradient>
   </defs>
-  <rect width="128" height="128" rx="30" fill="url(#alt-sky)"/>
-  <path fill="#FFFFFF" fill-opacity="0.28" d="M74 104 L98 62 L122 104 Z"/>
-  <path fill="url(#alt-rock)" fill-rule="evenodd" d="M20 104 L64 20 L108 104 Z M46 104 L64 68 L82 104 Z"/>
-  <path fill="#FFFFFF" d="M64 20 L80.2 51 L73 46.5 L67.5 53 L61 45.5 L55 50 L47.8 51 Z"/>
-  <path d="M51 89 H77" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round"/>
-  <path d="M8 89 H18" stroke="#FFFFFF" stroke-opacity="0.55" stroke-width="4" stroke-linecap="round" stroke-dasharray="4 6"/>
-  <path fill="#FFFFFF" d="M98 14 L100.6 21.4 L108 24 L100.6 26.6 L98 34 L95.4 26.6 L88 24 L95.4 21.4 Z"/>
+  <g transform="translate(7.00 14.00) scale(1.0000)"><path fill="#7DD3FC" d="M62 100 L88 50 L114 100 Z"/><mask id="alt-snow-m" maskUnits="userSpaceOnUse" x="-10" y="-10" width="140" height="130"><rect x="-10" y="-10" width="140" height="130" fill="#fff"/><path d="M30 40 L38 34 L45 41 L51 33 L58 40 L64 34 L72 41" fill="none" stroke="#000" stroke-width="5" stroke-linejoin="miter"/></mask><path fill="url(#alt-a)" mask="url(#alt-snow-m)" d="M0 100 L50 0 L100 100 L76 100 L50 48 L24 100 Z M33 70 H67 V82 H33 Z"/></g>
 </svg>

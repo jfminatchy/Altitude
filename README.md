@@ -294,7 +294,7 @@ Certaines fonctionnalités payantes n'ont volontairement pas été reprises, fau
 
 ## 🎨 Logo
 
-Un « A » en forme de sommet enneigé, dont la barre est une ligne d'altitude. Fichiers dans [`docs/assets`](docs/assets) :
+Un « A » en forme de montagne, avec sa ligne de neige et un second pic derrière. Dans la version avec le nom, il sert de A au mot « Altitude ». Fichiers dans [`docs/assets`](docs/assets) :
 
 | Variante                  | Fichiers                                           | Aperçu                                                                                          |
 | ------------------------- | -------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
