@@ -172,7 +172,7 @@ Côté serveur : aucune (applications `plane_plus.intake` et `plane_plus.custome
 
 Côté MCP : aucune modification d'un outil officiel ; `plane_mcp/plus/__init__.py` : `plus_project` ajouté à la ligne d'import et à `PLUS_RESOURCES` ; ligne `plus_project` dans `plane_mcp/plus/README.md`.
 
-Points d'accroche « version payante » cherchés dans le front : Plane v1.5.1 ne laisse ni écran d'appel à payer, ni fichier `extended`, ni menu pour les clients, les formulaires de réception ou la réception par e-mail (seulement des textes de traduction `project_settings.features.intake.form/email` sans écran, et la valeur `EInboxIssueSource.FORMS` que le front affiche déjà en « Intake Form user »). Les accroches sont donc des ajouts d'une ligne dans des écrans existants.
+Point d'accroche du front cherchés dans le front : Plane v1.5.1 ne laisse ni écran de remplacement, ni fichier `extended`, ni menu pour les clients, les formulaires de réception ou la réception par e-mail (seulement des textes de traduction `project_settings.features.intake.form/email` sans écran, et la valeur `EInboxIssueSource.FORMS` que le front affiche déjà en « Intake Form user »). Les accroches sont donc des ajouts d'une ligne dans des écrans existants.
 
 Activation : `PLANE_EXTRA_APPS=…,plane_plus.customers,plane_plus.intake` (api, worker, beat-worker), puis `migrate`. Variables e-mail : voir « Configuration de la boîte e-mail ».
 

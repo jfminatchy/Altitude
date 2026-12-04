@@ -2,7 +2,7 @@
 """Routes api/plus/bulk/ (front de plane-plus, API, outil MCP plus_work) et route du front de Plane.
 
 Plane appelle déjà api/workspaces/<slug>/projects/<id>/bulk-operation-issues/ pour sa modification
-en masse (réservée à sa version payante, que Plane open source ne sert pas) : on la sert ici, avec le
+en masse (que l'API de Plane ne sert pas) : on la sert ici, avec le
 même format, pour que son magasin de tâches (bulkUpdateProperties) fonctionne tel quel.
 """
 

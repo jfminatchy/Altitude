@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-"""Routes compatibles avec le SDK plane-sdk (chemins et formats de la version payante de Plane).
+"""Routes compatibles avec le SDK plane-sdk (mêmes chemins et mêmes formats).
 
 v1 : client.work_items.dependencies (list, create, remove) et client.work_items.custom_relations
      (list, remove), qu'utilise l'outil MCP officiel `workitem_relation` ; plus

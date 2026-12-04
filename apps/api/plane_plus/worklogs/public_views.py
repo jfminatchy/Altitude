@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-"""Routes compatibles avec le SDK plane-sdk (chemins et formats de la version payante de Plane).
+"""Routes compatibles avec le SDK plane-sdk (mêmes chemins et mêmes formats).
 
 v1 : client.work_items.work_logs (outil MCP officiel `work_log`) et client.projects.get_worklog_summary
      (outil `project`, action worklog_summary).

@@ -7,7 +7,7 @@
 import { observer } from "mobx-react";
 // hooks
 import type { TSelectionHelper } from "@/hooks/use-multiple-select";
-// plane-plus : barre de modification en masse à la place de l'appel à payer (lot 5, voir PATCHES.md)
+// plane-plus : barre de modification en masse à la place du bandeau de remplacement de Plane (lot 5, voir PATCHES.md)
 import { PlusBulkOperationsBar } from "@/plus/bulk/bulk-operations-bar";
 
 type Props = {

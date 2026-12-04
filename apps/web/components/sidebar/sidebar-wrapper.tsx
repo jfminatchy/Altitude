@@ -81,7 +81,7 @@ export const SidebarWrapper = observer(function SidebarWrapper(props: TSidebarWr
             <div className="flex min-h-full w-full flex-col gap-3 overflow-x-hidden px-3 pt-3 pb-3">{children}</div>
           </ScrollArea>
         </div>
-        {/* plane-plus : pied de barre latérale retiré (badge « Community » vers l'offre payante) */}
+        {/* plane-plus : pied de barre latérale retiré (badge d'édition de Plane) */}
       </div>
     </>
   );

@@ -89,7 +89,7 @@ def main(out_dir: str, state_file: str, ids_file: str) -> None:
         shot(
             "lot5-01-liste-selection.png",
             "Liste des tâches : cocher plusieurs tâches fait apparaître la barre de modification en masse "
-            "(à la place de l'appel à passer à la version payante).",
+            "(à la place du bandeau de remplacement de Plane).",
         )
 
         # 2. Composer les changements : priorité et libellé ajouté (sans appliquer)

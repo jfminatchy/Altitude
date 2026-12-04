@@ -1,7 +1,7 @@
 /**
  * SPDX-License-Identifier: AGPL-3.0-only
  * plane-plus — 1.1 : cycles en cours de tous les projets de l'utilisateur.
- * Remplace l'écran d'appel à payer de la page « Cycles » de l'espace de travail.
+ * Remplace l'écran de remplacement de la page « Cycles » de l'espace de travail.
  */
 
 import { observer } from "mobx-react";

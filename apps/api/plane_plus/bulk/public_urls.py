@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 """Chemins montés à la racine, avant ceux de Plane (qui ne les sert pas) :
 
-- la route de modification en masse qu'appelle déjà le front de Plane (version payante) ;
+- la route de modification en masse qu'appelle déjà le front de Plane ;
 - les chemins du SDK plane-sdk pour les dépendances et les modifications en masse (v1 et v2).
 """
 

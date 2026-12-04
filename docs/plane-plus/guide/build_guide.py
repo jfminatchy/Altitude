@@ -181,8 +181,8 @@ def introduction(lots: list) -> str:
 <section class="chapter" id="intro">
 <div class="lot">Avant de commencer</div>
 <h1>Mise en route</h1>
-<p>plane-plus est un fork de Plane open source ({PLANE_VERSION}) qui ajoute des fonctionnalités de la version
-payante, sans modifier le cœur de Plane : chaque lot est une application à part, activée par une variable
+<p>plane-plus est un fork de Plane open source ({PLANE_VERSION}) qui ajoute des fonctionnalités,
+sans modifier le cœur de Plane : chaque lot est une application à part, activée par une variable
 d'environnement, et le code de Plane n'est touché qu'à quelques endroits listés dans <code>PATCHES.md</code>.
 Chaque fonctionnalité s'utilise de trois façons : dans l'interface, par l'API et par le serveur MCP.</p>
 <h2>Les lots</h2>
@@ -198,7 +198,7 @@ Le front affiche toujours les écrans de plane-plus : activez toutes les applica
 <table><tr><th>Vérification</th><th>Résultat</th></tr>{"".join(f"<tr><td>{html.escape(a)}</td><td>{html.escape(b)}</td></tr>" for a, b in CHECKS)}</table>
 <h2>Utiliser l'API</h2>
 <p>Les routes plane-plus acceptent la clé d'API de Plane (Profil &gt; Jetons d'accès personnels), dans l'en-tête
-<code>X-API-Key</code>. Quand une fonctionnalité existe dans l'API de la version payante de Plane, plane-plus sert
+<code>X-API-Key</code>. Quand le SDK <code>plane-sdk</code> prévoit déjà une fonctionnalité, plane-plus sert
 le même chemin et le même format : le SDK <code>plane-sdk</code> fonctionne tel quel. Les autres routes sont sous
 <code>/api/plus/&lt;application&gt;/</code>. Chaque chapitre donne ses routes.</p>
 <h2>Utiliser le serveur MCP</h2>

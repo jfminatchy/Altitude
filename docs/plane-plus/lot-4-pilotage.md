@@ -128,7 +128,7 @@ Aucune modification du code officiel du MCP pour ce lot.
 
 Aucune accroche côté serveur : `PLANE_EXTRA_APPS` doit contenir `plane_plus.pilotage` (API ; pas de tâche planifiée, donc rien à faire pour le worker et le beat).
 
-**Point d'accroche « version payante » utilisé** : `app/routes/extended.ts` et les menus `{items, modals}` de `quick-actions-helper.tsx`. Plane v1.5.1 ne laisse pas d'écran « à payer » pour ces fonctionnalités (seul vestige : `openCollapsibleSection = ["milestones"]` dans `store/project/project.store.ts`, inutilisé).
+**Point d'accroche du front utilisé** : `app/routes/extended.ts` et les menus `{items, modals}` de `quick-actions-helper.tsx`. Plane v1.5.1 ne laisse pas d'écran de remplacement pour ces fonctionnalités (seul vestige : `openCollapsibleSection = ["milestones"]` dans `store/project/project.store.ts`, inutilisé).
 
 ## Données de démonstration
 

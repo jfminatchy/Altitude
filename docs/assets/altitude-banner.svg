@@ -33,7 +33,7 @@
   <path d="M760 320 L930 150 L1010 230 L1100 120 L1280 290 L1280 320 Z" fill="url(#ridge)"/>
   <path d="M1100 120 L1122 150 L1110 145 L1100 158 L1090 145 L1078 150 Z" fill="#E0F2FE" fill-opacity="0.8"/>
   <text x="100" y="214" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="26" font-weight="500" fill="#BAE6FD">La gestion de projet open source, sans plafond.</text>
-  <text x="100" y="252" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" fill="#CBD5E1">Plane Community + 40 fonctionnalités des offres payantes · auto-hébergé · API et MCP</text>
+  <text x="100" y="252" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" fill="#CBD5E1">Plane + 40 fonctionnalités · auto-hébergé · API et MCP</text>
   <svg x="92" y="70" width="421.9" height="104" viewBox="0 0 430 106">
   <defs>
     <linearGradient id="alt-a" x1="0" y1="0" x2="0.6" y2="1">

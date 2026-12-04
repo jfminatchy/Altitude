@@ -32,7 +32,7 @@
 
 ---
 
-**Altitude** est une distribution auto-hébergée de [Plane](https://github.com/makeplane/plane), l'outil open source de gestion de projet. Elle part de l'édition Community et y ajoute **40 fonctionnalités** réservées aux offres payantes Pro, Business et Enterprise : wiki, suivi du temps, modèles, tableaux de bord, initiatives, journal d'audit, automatisations, formulaires publics, bases de données dans les pages, et d'autres encore.
+**Altitude** est une distribution auto-hébergée de [Plane](https://github.com/makeplane/plane), l'outil open source de gestion de projet. Elle part de Plane v1.5.1 et y ajoute **40 fonctionnalités** : wiki, suivi du temps, modèles, tableaux de bord, initiatives, journal d'audit, automatisations, formulaires publics, bases de données dans les pages, et d'autres encore.
 
 - **Tout est gratuit et auto-hébergé.** Aucune clé de licence, aucune limite d'utilisateurs, vos données restent sur votre serveur.
 - **Altitude suit les versions officielles de Plane.** Nos fonctionnalités vivent dans des applications à part. Le code de Plane n'est touché qu'à une soixantaine d'endroits, tous recensés dans [`PATCHES.md`](PATCHES.md).
@@ -50,20 +50,20 @@
 
 Les 40 fonctionnalités sont regroupées en 12 lots. Chaque lot a sa fiche détaillée dans [`docs/plane-plus`](docs/plane-plus) : écrans, routes de l'API, actions MCP, réglages et tests.
 
-| Lot | Thème                                  | Ce que vous obtenez                                                                                                                                                                 | Offre d'origine             |
-| :-: | -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
-|  1  | 🔁 **Cycles**                          | Cycles en cours de tout l'espace de travail · démarrage et arrêt manuels · report automatique des tâches non terminées · création automatique des cycles · avancement jour par jour | Pro · Business              |
-|  2  | 🧩 **Modèles et récurrence**           | Modèles de tâches, de pages et de projets · tâches récurrentes                                                                                                                      | Pro · Business              |
-|  3  | ⏱️ **Temps passé**                     | Saisie du temps sur les tâches · feuilles de temps · validation par semaine avec motif de refus · exports avancés                                                                   | Pro · Business              |
-|  4  | 🧭 **Pilotage des projets**            | États de projet · vues d'ensemble des projets et des modules · mises à jour de statut · jalons                                                                                      | Pro                         |
-|  5  | ⚡ **Opérations sur les tâches**       | Modifications en masse de toutes les propriétés · dépendances dans le Gantt, avec alerte en cas de non-respect                                                                      | Pro                         |
-|  6  | 📚 **Wiki**                            | Wiki de l'espace de travail · collections publiques ou privées · pages imbriquées · partage avec des personnes précises                                                             | Pro · Business              |
-|  7  | ✍️ **Éditeur de pages**                | Historique des versions avec comparaison et restauration · tâches intégrées dans les pages · diagrammes Draw.io · pages liées                                                       | Pro                         |
-|  8  | 🔎 **Recherche et statistiques**       | Recherche plein texte insensible aux accents · exports en file d'attente · statistiques par page et par espace                                                                      | Pro · Business              |
-|  9  | 📥 **Demandes entrantes et clients**   | Formulaires publics · demandes par e-mail (IMAP) · fiches clients liées aux tâches                                                                                                  | Business                    |
-| 10  | 🗂️ **Portefeuille**                    | Équipes · initiatives · tableaux de bord à widgets · versions (releases)                                                                                                            | Pro · Business              |
-| 11  | 🛰️ **Événements**                      | Journal d'audit avec avant/après · règles d'automatisation déclencheur → action · intégration GitHub                                                                                | Pro · Business · Enterprise |
-| 12  | 🗃️ **Bases de données dans les pages** | Tableaux typés dans l'éditeur : tri, vue en colonnes, fiche par ligne, import et export CSV                                                                                         | Enterprise                  |
+| Lot | Thème                                  | Ce que vous obtenez                                                                                                                                                                 |
+| :-: | -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+|  1  | 🔁 **Cycles**                          | Cycles en cours de tout l'espace de travail · démarrage et arrêt manuels · report automatique des tâches non terminées · création automatique des cycles · avancement jour par jour |
+|  2  | 🧩 **Modèles et récurrence**           | Modèles de tâches, de pages et de projets · tâches récurrentes                                                                                                                      |
+|  3  | ⏱️ **Temps passé**                     | Saisie du temps sur les tâches · feuilles de temps · validation par semaine avec motif de refus · exports avancés                                                                   |
+|  4  | 🧭 **Pilotage des projets**            | États de projet · vues d'ensemble des projets et des modules · mises à jour de statut · jalons                                                                                      |
+|  5  | ⚡ **Opérations sur les tâches**       | Modifications en masse de toutes les propriétés · dépendances dans le Gantt, avec alerte en cas de non-respect                                                                      |
+|  6  | 📚 **Wiki**                            | Wiki de l'espace de travail · collections publiques ou privées · pages imbriquées · partage avec des personnes précises                                                             |
+|  7  | ✍️ **Éditeur de pages**                | Historique des versions avec comparaison et restauration · tâches intégrées dans les pages · diagrammes Draw.io · pages liées                                                       |
+|  8  | 🔎 **Recherche et statistiques**       | Recherche plein texte insensible aux accents · exports en file d'attente · statistiques par page et par espace                                                                      |
+|  9  | 📥 **Demandes entrantes et clients**   | Formulaires publics · demandes par e-mail (IMAP) · fiches clients liées aux tâches                                                                                                  |
+| 10  | 🗂️ **Portefeuille**                    | Équipes · initiatives · tableaux de bord à widgets · versions (releases)                                                                                                            |
+| 11  | 🛰️ **Événements**                      | Journal d'audit avec avant/après · règles d'automatisation déclencheur → action · intégration GitHub                                                                                |
+| 12  | 🗃️ **Bases de données dans les pages** | Tableaux typés dans l'éditeur : tri, vue en colonnes, fiche par ligne, import et export CSV                                                                                         |
 
 ### Aperçu en images
 
@@ -211,7 +211,7 @@ curl -H "X-API-Key: $ALTITUDE_API_KEY" https://altitude.example.com/api/plus/cor
 
 ```mermaid
 flowchart LR
-    subgraph Plane["Plane Community (amont, presque intact)"]
+    subgraph Plane["Plane (amont, presque intact)"]
         S["settings/common.py<br/>INSTALLED_APPS += extra_apps()"]
         U["urls.py<br/>extra_urlpatterns() + urlpatterns"]
         W["apps/web<br/>accroches marquées « plane-plus : »"]
@@ -290,7 +290,7 @@ Les commandes exactes sont dans [`PATCHES.md`](PATCHES.md#tests).
 
 ## 🧭 Ce qu'Altitude ne fait pas
 
-Certaines fonctionnalités payantes n'ont volontairement pas été reprises, faute de besoin ou parce qu'elles toucheraient trop le cœur de Plane : connexion OIDC, SAML ou LDAP, rôles personnalisés, épopées, types de tâches, propriétés personnalisées, workflows d'états, intégrations GitLab et Slack, fonctions d'IA. Le détail de ces choix est dans [`docs/plane-plus/decision-fonctionnalites.md`](docs/plane-plus/decision-fonctionnalites.md).
+Certaines fonctionnalités n'ont volontairement pas été retenues, faute de besoin ou parce qu'elles toucheraient trop le cœur de Plane : connexion OIDC, SAML ou LDAP, rôles personnalisés, épopées, types de tâches, propriétés personnalisées, workflows d'états, intégrations GitLab et Slack, fonctions d'IA.
 
 ## 🎨 Logo
 

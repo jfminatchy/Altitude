@@ -3,7 +3,7 @@
  * plane-plus — 2.5 : « Modèle » dans la fenêtre de création d'une tâche.
  *
  * Plane prévoit dans son contexte de fenêtre (IssueModalContext) les emplacements de la
- * version payante : workItemTemplateId, handleTemplateChange, handleCreateSubWorkItem.
+ * édition étendue : workItemTemplateId, handleTemplateChange, handleCreateSubWorkItem.
  * usePlusIssueModalTemplates() les remplit (components/issues/issue-modal/provider.tsx) et
  * PlusWorkItemTemplateSelect affiche le choix du modèle (components/issues/issue-modal/form.tsx).
  */
@@ -63,7 +63,7 @@ export const templateToFormValues = (
   return values;
 };
 
-/** État et fonctions que la fenêtre de Plane attend de la version payante. */
+/** État et fonctions que la fenêtre de Plane laisse à remplir (emplacements prévus par Plane). */
 export const usePlusIssueModalTemplates = () => {
   const [template, setTemplate] = useState<TPlusTemplate | null>(null);
   const [projectId, setProjectId] = useState<string | null>(null);

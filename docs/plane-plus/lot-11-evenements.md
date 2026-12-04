@@ -200,7 +200,7 @@ uv run python scripts/plus_smoke.py plus_project "{\"action\": \"github_unlink\"
 
 Côté serveur : **aucune** (signaux Django et signaux Celery dans nos applications, routes `api/plus/…` et `public_urls.py` du socle). La page « Journal d'audit » affiche elle-même la barre latérale des réglages de l'espace, comme la page « Modèles » du lot 2 (le cadre des réglages de l'espace filtre ses pages sur une liste fixe).
 
-Point d'accroche « version payante » cherché : Plane v1.5.1 ne laisse ni écran ni fichier `extended` pour l'audit, les automatisations ou GitHub (l'ancien modèle `integration` de Plane et ses écrans `components/integration/github` ne sont plus branchés). Le front de Plane garde ses deux réglages d'automatisation (archivage, fermeture) ; nos règles ont leur propre page.
+Point d'accroche du front cherché : Plane v1.5.1 ne laisse ni écran ni fichier `extended` pour l'audit, les automatisations ou GitHub (l'ancien modèle `integration` de Plane et ses écrans `components/integration/github` ne sont plus branchés). Le front de Plane garde ses deux réglages d'automatisation (archivage, fermeture) ; nos règles ont leur propre page.
 
 Côté MCP : aucune modification d'un outil officiel ; actions ajoutées à `plane_mcp/plus/plus_project.py` ; ligne `plus_project` de `plane_mcp/plus/README.md`. `plane_mcp/plus/__init__.py` inchangé.
 

@@ -2,7 +2,7 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  * plane-plus — lot 5 (1.8) : barre de modification en masse des tâches sélectionnées.
  *
- * S'affiche à la place de l'appel à payer de Plane (components/issues/bulk-operations/root.tsx) dans la
+ * S'affiche à la place du bandeau de remplacement de Plane (components/issues/bulk-operations/root.tsx) dans la
  * liste, le tableur et le Gantt. On compose les changements (état, priorité, responsables, libellés,
  * dates, cycle, modules, estimation, parente), puis « Appliquer » les envoie en une fois au serveur,
  * qui modifie chaque tâche comme l'écran de Plane (mêmes contrôles, même historique d'activité).

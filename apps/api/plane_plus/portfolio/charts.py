@@ -2,7 +2,7 @@
 """2.8 Tableaux de bord : droits, portée, filtres (objet et sous-ensemble de PQL), données des widgets.
 
 Vocabulaire du SDK plane-sdk (models/v2/dashboards.py) : types de graphiques, modèles, axes, mesures.
-Les types de la version payante que le fork ne calcule pas sont listés « available: false » et refusés
+Les types de widgets que le fork ne calcule pas sont listés « available: false » et refusés
 à la création. Deux types propres au fork lisent les autres lots : PLUS_TIME_SPENT (temps passé, lot 3)
 et PLUS_PROJECT_UPDATES (mises à jour, lot 4).
 """

@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 """3.5 : automatisations « quand (déclencheur + conditions) alors (actions) ».
 
-Même structure que l'API de la version payante de Plane (SDK plane-sdk, api/v2/automations) : une
+Même structure que l'API du SDK plane-sdk (api/v2/automations) : une
 automatisation est un petit graphe de nœuds (déclencheur, condition, action) reliés par des liens.
 Les règles de l'écran (« quand… si… alors… ») sont un graphe linéaire : déclencheur -> condition -> actions.
 """

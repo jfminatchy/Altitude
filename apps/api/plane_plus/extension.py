@@ -53,7 +53,7 @@ def extra_urlpatterns(app_names=None):
         for name in names
         if importlib.util.find_spec(f"{name}.urls") is not None
     ]
-    # Routes compatibles avec l'API de la version payante de Plane (chemins du SDK plane-sdk,
+    # Routes compatibles avec le SDK plane-sdk (mêmes chemins,
     # ex. api/v2/workspaces/<slug>/projects/<id>/work-item-templates/) : le SDK et le serveur MCP
     # officiels fonctionnent alors sans modification. Montées à la racine, avant les routes de Plane ;
     # une application n'y déclare que des chemins que Plane open source ne sert pas.
