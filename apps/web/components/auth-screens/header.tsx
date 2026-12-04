@@ -68,7 +68,8 @@ export function AuthHeaderBase(props: TAuthHeaderBase) {
   const { pageTitle, additionalAction } = props;
   return (
     <>
-      <PageHead title={pageTitle + " - Plane"} />
+      {/* plane-plus : titre d'onglet d'Altitude */}
+      <PageHead title={pageTitle + " - Altitude"} />
       <div className="sticky top-0 flex w-full flex-shrink-0 items-center justify-between gap-6">
         <Link href="/">
           <PlaneLockup height={20} width={95} className="text-primary" />

@@ -40,7 +40,8 @@ const TOUR_STEPS: {
     key: "work-items",
     title: "Plan with work items",
     description:
-      "The work item is the building block of the Plane. Most concepts in Plane are either associated with work items and their properties.",
+      // plane-plus : marque Altitude
+      "The work item is the building block of Altitude. Most concepts in Altitude are either associated with work items and their properties.",
     image: IssuesTour,
     nextStep: "cycles",
   },

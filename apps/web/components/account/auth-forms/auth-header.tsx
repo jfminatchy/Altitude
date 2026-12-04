@@ -25,33 +25,34 @@ type TAuthHeader = {
   currentAuthStep: EAuthSteps;
 };
 
+// plane-plus : textes d'accueil d'Altitude.
 const Titles = {
   [EAuthModes.SIGN_IN]: {
     [EAuthSteps.EMAIL]: {
-      header: "Work in all dimensions.",
-      subHeader: "Welcome back to Plane.",
+      header: "Welcome back to Altitude.",
+      subHeader: "Open-source, self-hosted project management.",
     },
     [EAuthSteps.PASSWORD]: {
-      header: "Work in all dimensions.",
-      subHeader: "Welcome back to Plane.",
+      header: "Welcome back to Altitude.",
+      subHeader: "Open-source, self-hosted project management.",
     },
     [EAuthSteps.UNIQUE_CODE]: {
-      header: "Work in all dimensions.",
-      subHeader: "Welcome back to Plane.",
+      header: "Welcome back to Altitude.",
+      subHeader: "Open-source, self-hosted project management.",
     },
   },
   [EAuthModes.SIGN_UP]: {
     [EAuthSteps.EMAIL]: {
-      header: "Work in all dimensions.",
-      subHeader: "Create your Plane account.",
+      header: "Create your Altitude account.",
+      subHeader: "Open-source, self-hosted project management.",
     },
     [EAuthSteps.PASSWORD]: {
-      header: "Work in all dimensions.",
-      subHeader: "Create your Plane account.",
+      header: "Create your Altitude account.",
+      subHeader: "Open-source, self-hosted project management.",
     },
     [EAuthSteps.UNIQUE_CODE]: {
-      header: "Work in all dimensions.",
-      subHeader: "Create your Plane account.",
+      header: "Create your Altitude account.",
+      subHeader: "Open-source, self-hosted project management.",
     },
   },
 };
@@ -75,6 +76,7 @@ export const AuthHeader = observer(function AuthHeader(props: TAuthHeader) {
   const getHeaderSubHeader = (
     step: EAuthSteps,
     mode: EAuthModes,
+    // oxlint-disable-next-line no-shadow
     invitation: IWorkspaceMemberInvitation | undefined,
     email: string | undefined
   ) => {

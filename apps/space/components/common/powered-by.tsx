@@ -27,7 +27,8 @@ export function PoweredBy(props: TPoweredBy) {
     >
       <PlaneLogo className="h-3 w-auto text-primary" />
       <div className="text-caption-sm-regular">
-        Powered by <span className="font-semibold">Plane Publish</span>
+        {/* plane-plus : marque Altitude */}
+        Powered by <span className="font-semibold">Altitude</span>
       </div>
     </a>
   );

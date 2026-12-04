@@ -11,6 +11,8 @@ export type { CycleGroup, TCycleGroups } from "./cycle/helper";
 export type { IntakeStateGroup, StateGroup, StateIconSize } from "./state/helper";
 export { BlockedIcon } from "./blocked-icon";
 export { BlockerIcon } from "./blocker-icon";
+// plane-plus : chargeur animé d'Altitude
+export { AltitudeLoader } from "../plus/altitude-brand";
 export { AccentureLogo } from "./brand/accenture-logo";
 export { DolbyLogo } from "./brand/dolby-logo";
 export { PlaneLockup } from "./brand/plane-lockup";

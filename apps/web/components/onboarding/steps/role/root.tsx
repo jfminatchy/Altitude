@@ -67,6 +67,7 @@ export const RoleSetupStep = observer(function RoleSetupStep({ handleStepChange 
       role: formData.role,
     };
     try {
+      // oxlint-disable-next-line no-unused-expressions
       [await updateUserProfile(profileUpdatePayload)];
       setToast({
         type: "success",
@@ -92,12 +93,14 @@ export const RoleSetupStep = observer(function RoleSetupStep({ handleStepChange 
     handleStepChange(EOnboardingSteps.ROLE_SETUP);
   };
 
+  // oxlint-disable-next-line no-unneeded-ternary
   const isButtonDisabled = !isSubmitting && isValid ? false : true;
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-10">
       {/* Header */}
-      <CommonOnboardingHeader title="What's your role?" description="Let's set up Plane for how you work." />
+      {/* plane-plus : marque Altitude */}
+      <CommonOnboardingHeader title="What's your role?" description="Let's set up Altitude for how you work." />
       {/* Role Selection */}
       <fieldset className="flex min-w-0 flex-col gap-3">
         <legend className="mb-3 text-body-sm-semibold text-placeholder">Select one</legend>

@@ -16,7 +16,8 @@ export function PageHead(props: PageHeadTitleProps) {
 
   useEffect(() => {
     if (title) {
-      document.title = title ?? "Plane | Simple, extensible, open-source project management tool.";
+      // plane-plus : titre par défaut d'Altitude
+      document.title = title ?? "Altitude | Open-source, self-hosted project management";
     }
   }, [title]);
 
