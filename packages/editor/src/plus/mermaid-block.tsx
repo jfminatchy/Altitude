@@ -4,7 +4,8 @@
  *
  * Deux modes quand la page est modifiable : « Aperçu » (le diagramme) et « Source » (le texte, avec
  * l'aperçu dessous). En lecture seule (page verrouillée, droits en lecture, aperçu d'une version) :
- * le diagramme seul. Le source reste le contenu du nœud (NodeViewContent), toujours monté pour que
+ * le diagramme seul. Le diagramme se zoome et se déplace, et s'ouvre en plein écran (mermaid-viewer.tsx).
+ * Le source reste le contenu du nœud (NodeViewContent), toujours monté pour que
  * l'édition à plusieurs fonctionne ; il est seulement masqué en mode aperçu.
  */
 
@@ -14,6 +15,7 @@ import { useEffect, useState } from "react";
 import { PLUS_MERMAID_SAMPLE } from "./mermaid-config";
 import { isDarkTheme, renderMermaid } from "./mermaid-render";
 import type { TMermaidResult } from "./mermaid-render";
+import { MermaidViewer } from "./mermaid-viewer";
 
 type TMode = "preview" | "source";
 
@@ -63,14 +65,7 @@ function Diagram(props: { source: string; dark: boolean; onEdit?: () => void }) 
       </div>
     );
   }
-  return (
-    <div
-      className="flex justify-center overflow-x-auto [&_svg]:h-auto [&_svg]:max-w-full"
-      onDoubleClick={onEdit}
-      // SVG produit par Mermaid en securityLevel "strict" (voir mermaid-render.ts).
-      dangerouslySetInnerHTML={{ __html: result.svg }}
-    />
-  );
+  return <MermaidViewer svg={result.svg} onDoubleClick={onEdit} />;
 }
 
 const tabClass = (active: boolean) =>
