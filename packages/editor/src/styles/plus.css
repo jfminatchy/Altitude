@@ -1,0 +1,15 @@
+/*
+ * SPDX-License-Identifier: AGPL-3.0-only
+ * plane-plus : styles d'Altitude pour l'éditeur (importés à la fin de index.css).
+ */
+
+/*
+ * Tableaux : chaque colonne mesure 150 px à sa création et prosemirror-tables fixe alors la largeur
+ * du tableau à leur somme (style en ligne), d'où des tableaux étroits aux colonnes minces. Le tableau
+ * occupe au moins toute la colonne de texte (--editor-content-width dans les pages, toute la largeur
+ * ailleurs) ; ses colonnes s'élargissent en gardant leurs proportions. Un tableau plus large que la
+ * colonne garde sa largeur (défilement horizontal, comme avant).
+ */
+.table-wrapper table {
+  min-width: min(100%, var(--editor-content-width, 100%));
+}

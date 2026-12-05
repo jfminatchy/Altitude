@@ -212,6 +212,12 @@ Diagrammes Mermaid (bloc de l'éditeur de pages, code dans `packages/editor/src/
 | `pnpm-lock.yaml`                               | Entrées de `mermaid` et de ses dépendances                                      | Suit `packages/editor/package.json`            |
 | `packages/editor/src/types/editor-extended.ts` | `TExtendedEditorCommands` reçoit `"plus-mermaid"` (même ligne que lots 7 et 12) | Clé de la commande « / » « Diagramme Mermaid » |
 
+Styles d'Altitude pour l'éditeur (règles dans `packages/editor/src/styles/plus.css`) :
+
+| Fichier                                | Ce qui change                             | Pourquoi                                                                                                           |
+| -------------------------------------- | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `packages/editor/src/styles/index.css` | `@import "./plus.css";` en dernière ligne | Tableaux des pages au moins aussi larges que la colonne de texte (colonnes de 150 px à la création : trop étroits) |
+
 Fichier du lot 6 modifié (code plane-plus, pas de Plane) : `apps/web/plus/wiki/page-detail.tsx` (`restoreVersion` branché).
 
 `PLANE_EXTRA_APPS` doit contenir `plane_plus.wiki` **et** `plane_plus.editor` (API, worker, beat) ; l'application refuse de démarrer sans `plane_plus.wiki`. Réglages facultatifs de l'API : `PLUS_LIVE_URL`, `PLUS_DRAWIO_URL`.
